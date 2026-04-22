@@ -251,7 +251,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Read through the new Modes table + Quick reference + Issue mirror mode section — confirm the cwd split is clear enough that someone reading SKILL.md cold knows where plan reads vs code writes happen.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:17:00Z, finished=2026-04-22T09:20:30Z, actual_seconds=210
   - refinement:
@@ -272,6 +272,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §4 stays mandatory — no priority delta post-review. SKILL.md describes user-facing behaviour; must match reality. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/SKILL.md` — (a) "Plan file location" section rewritten opening with "The plan file never lives inside a worktree." + cwd-split paragraph; (b) "List mode" prose simplified to single-source scan language; (c) `/forge list` Implementation pseudocode replaced with single-path `.forge/plans` glob — dropped `seen = {}` dedupe logic + two-scan structure; (d) "Worktree mode" section reframed — worktree is code-only, plan reads/writes at root, intake step 3 no longer commits skeleton; (e) new "## Issue mirror mode" section added after "In-place mode" documenting config + sync cadence + area labels + cross-plan discovery + retry queue + references to issue-mirror.md + cross-plan-discovery.md; (f) Quick reference table gained "Enable issue mirroring" row pointing at `.forge/config.json`. Requirements walkthrough: ✓ all 5 requirements satisfied. Verification: `grep "never lives inside a worktree"` returns line 68 ✓; `grep "^## Issue mirror mode"` returns line 213 ✓; `grep ".claude/worktrees/*/.claude/forge-plans"` returns nothing ✓.
 > **timing:** started=2026-04-22T09:17:00Z, finished=2026-04-22T09:20:30Z, actual=210s. Est was 240s → ratio 0.88.
+> **refined:** Re-read SKILL.md's rewritten Plan file location, updated /forge list pseudocode (single scan), Worktree mode rewrite (code-only), new Issue mirror mode section, Quick reference row. No polish needed — pseudocode parses (no dangling seen dict references), "never lives inside a worktree" statement is unambiguous, Issue mirror mode subsections flow cleanly. No fix applied.
 
 ### 5. Extend plan-schema.md frontmatter with mirror fields — 3 min — 🔲
 - **Files**: `skills/forge/references/plan-schema.md`
