@@ -60,7 +60,16 @@ Phase 1 runs inside the worktree Phase 0 created (`.claude/worktrees/<slug>/`, o
 
 5. **Section format:** see `plan-schema.md`. Every section must include Files, Description, **Requirements**, Verification, **Manual validation**, Tags, Review passes checklist, Implementation checklist, and an empty **Timing** block (loops populate it). A section missing Requirements or Manual validation is a Phase 1 bug — Phase 2 will halt on it.
 
-6. **Self-check before handoff.** Before setting `status: awaiting_review`, scan every section and confirm:
+5.5. **Generate the `## Summary` block.** Write a `## Summary` section at the top of the plan body (positioned after the title, before `## Context`). Per `plan-schema.md` → "The Summary block", the block has three sub-elements:
+
+   - **Opening paragraph** (1-2 sentences) — what's shipping, what the user gets.
+   - **`**Outcome**:`** line — one sentence describing the end state a reader should expect.
+   - **`**Notable**:`** list — 3-5 bullets flagging surprising decisions, scope carve-outs, tradeoffs, or risks that matter before a reader dives into Sections.
+
+   Purpose is reader onboarding — a teammate opening the plan cold should grasp the shipping outcome in 30 seconds. Generate the Summary *after* section decomposition (steps 3-5) so the Outcome can reference real sections; generate it *before* self-check (step 6) so the self-check validates its presence. The Summary is refreshed during refinement's fact-check + requirements passes (virtual "section 0" sweeps — see `refinement.md`) and gets a `## Summary (as shipped)` counterpart appended at Phase 3 Review (see `execution.md`).
+
+6. **Self-check before handoff.** Before setting `status: awaiting_review`, scan every section **and the Summary block** and confirm:
+   - `## Summary` block present with 1-2 sentence opener + `**Outcome**:` line + 3-5 `**Notable**:` bullets (plan-schema.md § The Summary block).
    - Files list is non-empty (or explicitly tagged "verification only" for audit-style sections).
    - Description is present and non-narrative (imperative, concrete).
    - Requirements has ≥1 bullet.
@@ -69,7 +78,7 @@ Phase 1 runs inside the worktree Phase 0 created (`.claude/worktrees/<slug>/`, o
    - Timing block is present and empty (all `null`) — loops fill it.
    - Dependencies resolve (every §N reference points at a real preceding section).
 
-   If any section fails the self-check, fix it before handoff. This is the Phase 1.5 guard.
+   If any section or the Summary fails the self-check, fix it before handoff. This is the Phase 1.5 guard.
 
 6.5. **Derive area labels.** Skip if `.forge/config.json` absent or `plan_storage: none`. Otherwise walk every Files path across every section, apply `issue.area_inference` globs from the config (with first-top-level-dir fallback when the glob map is empty), then filter through `issue.labels.areas` allowlist. Unknown areas dropped silently with a log line. Write the resulting set to `area_labels` in frontmatter. See `references/issue-mirror.md` → "Area label derivation" for the full spec.
 

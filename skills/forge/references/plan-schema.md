@@ -109,6 +109,15 @@ The six mirror fields (`plan_storage`, `issue_number`, `issue_url`, `area_labels
 ```markdown
 # <Title derived from brief>
 
+## Summary
+
+<1–2 sentences: what's shipping, what the user gets at the end.>
+
+**Outcome**: <one sentence naming the end state a reader should expect.>
+
+**Notable**:
+- <3–5 bullets flagging surprising decisions, scope carve-outs, tradeoffs, or risks worth knowing before reading further.>
+
 ## Context
 <2–4 sentences: problem, why now, success criteria.>
 
@@ -227,6 +236,20 @@ One box per section's `Manual validation` field, for the user to tick off locall
 
 When all boxes are ticked the user records their actual validation time in frontmatter `actuals.manual_validation_minutes` (freeform; this is self-reported).
 ```
+
+### The Summary block
+
+Top-of-body section, sits between the title and `## Context`. Three sub-elements:
+
+1. **Opening paragraph** — 1-2 sentences: what's shipping, what the user gets at the end.
+2. **`**Outcome**:`** — one-line end-state description. What does the reader expect to see after merge?
+3. **`**Notable**:`** — 3-5 bullets flagging surprising decisions, scope carve-outs, tradeoffs, or risks worth knowing before reading the full plan.
+
+The Summary's purpose is **reader onboarding** — someone opening the plan cold (a teammate, your future self, a reviewer) should grasp what will ship in 30 seconds without scrolling through Sections. This is different from Context (*why* the change is happening) and Sections (*what* in granular detail). Context + Sections + Summary together: problem, intent, implementation roadmap, each at its own zoom level.
+
+Summary is **generated once at end of Phase 1** (see `planning.md` step 5.5 — after section decomposition, before self-check, so the Outcome can reference real sections). Phase 2 refinement's fact-check and requirements passes **sweep** the Summary as a virtual "section 0" — stale claims get updated inline with a `> **summary-refresh:**` blockquote. Phase 3 Review appends a `## Summary (as shipped)` block directly below the original — never overwrites, preserving planned-intent next to actual-outcome side-by-side. See `planning.md` step 5.5, `refinement.md` pass sweeps, and `execution.md` Review mechanics.
+
+Summary is **required** in the plan body — Phase 1's self-check (planning.md step 6) validates presence + all three sub-elements. Plans without a Summary block fail the self-check.
 
 ### The Requirements field
 

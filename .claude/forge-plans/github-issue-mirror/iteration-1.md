@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 15
+sections_complete: 16
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:55:30Z
+last_updated: 2026-04-22T09:58:30Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -673,9 +673,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Re-read the schema's body template + planning.md step order — confirm Summary is positioned correctly (top of body, before Context) and step 5.5 fires after sections are known.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:56:00Z, finished=2026-04-22T09:58:30Z, actual_seconds=150
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
@@ -683,7 +683,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T09:03:20Z, finished=2026-04-22T09:04:20Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
-- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Est vs actual**: exec est=240s · actual=150s · ratio=0.63
 - **Depends on**: §5
 
 > **organise:** §16 stays at position 16 — Summary block feature depends on §5 (schema) only; no dep on §6–§15's mirror work. Considered moving adjacent to §5 to cluster schema edits, but kept here to avoid renumbering every downstream section. Position is load-bearing only for §17, which follows directly. The "clustering loss" is absorbed by a forward-reference note in §6's body layout. No reorder. (actual=12s, est=15s)
@@ -692,6 +692,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §16 has 6 concrete requirements: (a) body template gains `## Summary` block between title and `## Context`; (b) template documents 3 sub-elements — 1–2 sentence opener, `**Outcome**:` one-liner, `**Notable**:` 3–5 bullets; (c) plan-schema.md adds a paragraph below template explaining Summary is reader onboarding (complementary to Context); (d) planning.md step 5.5 (new) inserts between section decomposition and self-check, generates Summary; (e) planning.md step 6 (self-check) extended with bullet validating Summary presence + all 3 sub-elements; (f) doc note that Summary is refreshed at Review (deferred to §17). Files (plan-schema.md + planning.md) covers. Verification rung = **shell** (grep for `^## Summary` in plan-schema.md + `^5\.5\.` in planning.md) — exercises (a) + (d) directly. (b)/(c)/(e)/(f) via manual validation. No new requirements. (actual=60s, est=90s)
 > **re-organise:** §16 stays at position 16 — Summary block feature. No post-review structural changes. Consideration of moving adjacent to §5 remains declined to avoid renumbering churn. (actual=6s, est=6s)
 > **re-prioritise:** §16 stays mandatory — user-added scope; shipping incoherent without it. (actual=6s, est=6s)
+> **implementation:** Edited `skills/forge/references/plan-schema.md` — (a) body template gained `## Summary` block inserted between `# <Title>` and `## Context` with the 3 sub-elements (opener + `**Outcome**:` + `**Notable**:`); (c) new "### The Summary block" subsection added after "### Evidence blockquotes" explaining purpose (reader onboarding), position (top-of-body), generation timing (end of Phase 1), refinement sweep behaviour (virtual section 0), Review-time "as shipped" counterpart, and that Summary is **required** (self-check fails without it). Edited `skills/forge/references/planning.md` — (d) new step 5.5 "Generate the `## Summary` block" between step 5 (section format) and step 6 (self-check) with 3-sub-element spec + purpose + timing rationale + forward-references to refinement/execution; (e) step 6 (self-check) extended with `## Summary` block check as the first bullet; step 6 closing line updated to "any section OR the Summary fails". Requirements walkthrough: ✓ (a) body template has Summary between title and Context; ✓ (b) 3 sub-elements documented; ✓ (c) Summary-block explanation paragraph added; ✓ (d) step 5.5 present; ✓ (e) self-check extended; ✓ (f) doc note about Review refresh (deferred to §17). Verification: `grep "^## Summary$"` on plan-schema.md returns line 112 ✓; `grep "^5\.5\."` on planning.md returns line 63 ✓.
+> **timing:** started=2026-04-22T09:56:00Z, finished=2026-04-22T09:58:30Z, actual=150s. Est was 240s → ratio 0.63.
 
 ### 17. Wire Summary into refinement + Review-time refresh — 4 min — 🔲
 - **Files**: `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`
