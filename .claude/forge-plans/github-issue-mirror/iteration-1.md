@@ -215,7 +215,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Read through the rewritten Phase 0 steps end-to-end; confirm the flow is: slug → iteration detection → signals → complexity → base branch → worktree → **plan write at root** → hand-off. No phantom commit step.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:13:15Z, finished=2026-04-22T09:16:45Z, actual_seconds=210
   - refinement:
@@ -236,6 +236,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §3 stays mandatory — intake is Phase 0 entry; no post-review priority delta. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/references/intake.md` — (a) Goal rewritten to describe cwd split (plan at root, worktree for code); added explicit "Cwd split, important" paragraph; (b) Step 2 scan path collapsed to single root path `.forge/plans/<slug>/` (dropped worktree-embedded scan); (c) Step 6 preserved — same worktree command, updated doc to clarify worktree is code-only; (d) Step 7 rewritten — mkdir at root not inside worktree; (e) Step 9 (skeleton commit) removed entirely; (f) former Step 10 renumbered to 9; Output section updated (plan lives at single root location); "Don't" section gained "Don't commit the plan file" entry, dropped the stale worktree-anchor note. Requirements walkthrough: ✓ all 6 requirements satisfied. Verification: `grep mkdir -p .forge/plans` returns 2 matches (step 0 init + step 7 slug-specific) ✓; `grep "git add .claude/forge-plans|git add .forge/plans"` returns nothing — no plan-commit step remains ✓.
 > **timing:** started=2026-04-22T09:13:15Z, finished=2026-04-22T09:16:45Z, actual=210s. Est was 240s → ratio 0.88.
+> **refined:** Re-read intake.md end-to-end — flow is: Goal (with cwd-split callout) → Inputs → Steps (0 init → 1 slug → 2 single-root scan → 3 signals → 4 complexity → 5 base branch → 6 worktree-for-code → 7 root mkdir+write → 8 status+pause → 9 handoff) → Output (single-location plan) → Don't (includes "don't commit the plan file"). No polish needed — step numbering clean, cwd-split clearly called out. No fix applied.
 
 ### 4. Update SKILL.md for new layout + cwd split — 4 min — 🔲
 - **Files**: `skills/forge/SKILL.md`
