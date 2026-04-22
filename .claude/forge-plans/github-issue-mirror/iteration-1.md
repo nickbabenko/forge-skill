@@ -508,7 +508,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "^## PR body snippet$" skills/forge/references/execution.md` returns a match in the Review section spec.
 - **Manual validation**: Read the PR snippet template — confirm it's ready to paste into `gh pr create --body` without edits (no TODO placeholders, no broken markdown).
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -516,7 +516,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:43:00Z, finished=2026-04-22T08:44:30Z, actual_seconds=90
-    - requirements: started=null, finished=null, actual_seconds=null
+    - requirements: started=2026-04-22T09:00:30Z, finished=2026-04-22T09:01:30Z, actual_seconds=60
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
@@ -525,6 +525,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **organise:** §13 stays at position 13 — Review-time wiring necessarily comes after §12 (per-section wiring); the PR snippet builds on the manual-validation list that exists in Review already. Position after §12 is load-bearing. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. PR snippet is the handoff to the user's `gh pr create` workflow — the one bridge between the mirror and the actual PR that lands code. Without it, the mirror's coordination surface stops at the issue, no linkage to the PR. Not optional. (actual=12s, est=15s)
 > **fact-check:** Read execution.md:93–109 — confirmed: `## Writing the Review section` starts at :93 and covers the Review spec through the commit at :106–109. **Drift found:** plan originally cited "execution.md:106–109 region" for "when Review is written" but :106–109 is just the commit command; the actual Review-writing block is :93–104. Updated Description inline to cite the fuller :93–109 range. Also noted Review's existing subsections (Estimate vs actual :97, Per-section drift :98, Changes shipped :99–103, Manual validation checklist :104) — §13's new `## PR body snippet` subsection positions cleanly after Manual validation checklist. No other drift. (actual=90s, est=120s)
+> **requirements:** §13 has 6 concrete requirements: (a) at Review-write, final body resync + "Run complete — …" final comment (when `plan_storage: github-issue`); (b) new `## PR body snippet` subsection appended to Review; (c) snippet wrapped in fenced code block for clean paste; (d) snippet opens with `Forge plan: #<issue>` when mirror on, `Forge plan: <local only — no issue mirror>` when off; (e) snippet body includes section-completion list + manual-validation checkbox list (verbatim from above); (f) snippet is local-only, never mirrored to the issue (redundant). Files (execution.md only) covers. Verification rung = **shell** (`grep -n "^## PR body snippet$"`) — exercises (b) heading presence. (a), (c)-(f) via manual validation. No new requirements. (actual=60s, est=90s)
 
 ### 14. Wire mirror into iteration.md — 3 min — 🔲
 - **Files**: `skills/forge/references/iteration.md`
