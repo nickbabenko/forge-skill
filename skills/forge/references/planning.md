@@ -71,6 +71,25 @@ Phase 1 runs inside the worktree Phase 0 created (`.claude/worktrees/<slug>/`, o
 
    If any section fails the self-check, fix it before handoff. This is the Phase 1.5 guard.
 
+6.5. **Derive area labels.** Skip if `.forge/config.json` absent or `plan_storage: none`. Otherwise walk every Files path across every section, apply `issue.area_inference` globs from the config (with first-top-level-dir fallback when the glob map is empty), then filter through `issue.labels.areas` allowlist. Unknown areas dropped silently with a log line. Write the resulting set to `area_labels` in frontmatter. See `references/issue-mirror.md` → "Area label derivation" for the full spec.
+
+6.75. **Create the GitHub issue** (gated on `plan_storage: github-issue`). From the root cwd, run:
+   ```
+   gh issue create \
+     --title "forge: <slug> iter <N>" \
+     --body "<rendered body per issue-mirror.md § Body layout>" \
+     --label forge \
+     --label "area:<area1>" --label "area:<area2>" \
+     [--assignee "@me"]   # only if issue.assign_author true
+   ```
+   Capture the issue number and URL from gh's stdout. Write to frontmatter: `issue_number: <N>`, `issue_url: <URL>`, `mirror_sync_state.last_body_sync_at: <now>`. On gh failure, queue a `create_issue` entry to `.forge/plans/<slug>/pending-sync.jsonl` and fall through — log `[forge] Issue creation failed; falling back to plan_storage: none for this run. See pending-sync.jsonl.` and skip steps 6.8 + 6.9.
+
+6.8. **First body sync + first comment** (gated on `issue_number` being set by 6.75). Post the initial comment on the new issue:
+   ```
+   gh issue comment <issue_number> --body "Phase 1 complete — awaiting review. Plan: .forge/plans/<slug>/iteration-<N>.md (root, local-only)."
+   ```
+   Update `mirror_sync_state.last_comment_sync_at` to now. Body was already synced during issue creation (6.75's `--body` argument); no separate body-edit call needed at this step. If the comment post fails, queue to pending-sync.jsonl and continue — don't halt.
+
 7. **Compute time estimate** (see `estimation.md`). Write to frontmatter:
    ```yaml
    estimated_minutes:
@@ -83,29 +102,26 @@ Phase 1 runs inside the worktree Phase 0 created (`.claude/worktrees/<slug>/`, o
    ```
    Set `phase_timings.planning.finished_at` to now.
 
-8. **Commit the plan + set status + pause.** Update frontmatter:
+8. **Set status + pause.** Update frontmatter:
    ```yaml
    status: awaiting_review
    ```
-   Then commit the plan body so the feature branch has a reviewable artefact:
-   ```
-   git add .forge/plans/<slug>/iteration-<N>.md
-   git commit -m "forge: plan <slug> iter <N>"
-   ```
+   No plan file commit — `.forge/` is always-gitignored; plan state is local scratch (GitHub issue mirror handles the shareable artefact when enabled).
 
    Print to user:
    ```
-   ✓ Plan ready: <worktree_path>/.forge/plans/<slug>/iteration-<N>.md
-     Branch: forge/<slug>   Base: <base_branch>
+   ✓ Plan ready: .forge/plans/<slug>/iteration-<N>.md
+     Branch: forge/<slug>   Base: <base_branch>   Worktree: .claude/worktrees/<slug>/
      <total_sections> sections
+     Mirror: <issue_url>   (only when plan_storage: github-issue)
      AI work: ~<ai_subtotal>min (planning <p> · refinement <r> · execution <e>)
      + your validation: ~<mv>min (opening the app, clicking through sections)
      = ~<total>min all-in
 
-   Review the plan (edit the file in the worktree if needed), then run `/forge continue` to proceed.
+   Review the plan, then run `/forge continue` to proceed.
    ```
-   Under `--in-place`, drop the Branch/Base line and use the root path for the plan file.
-   The two-line split is deliberate: the AI number is what forge spends; the validation number is what **you** spend. A 13h plan is often "3h AI + 10h validation" in disguise, or the inverse — the split exposes which half is the problem.
+   Under `--in-place`, drop the Branch/Base/Worktree line. Under `plan_storage: none`, drop the Mirror line.
+   The two-line AI/validation split is deliberate: the AI number is what forge spends; the validation number is what **you** spend. A 13h plan is often "3h AI + 10h validation" in disguise, or the inverse — the split exposes which half is the problem.
 
 9. **Stop.** Don't auto-continue. The user gate is mandatory.
 

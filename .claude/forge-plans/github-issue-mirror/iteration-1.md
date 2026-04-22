@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 8
+sections_complete: 9
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:35:00Z
+last_updated: 2026-04-22T09:38:30Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -423,9 +423,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a` — doc change, dogfood on next run.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:36:00Z, finished=2026-04-22T09:38:30Z, actual_seconds=150
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
@@ -433,7 +433,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:56:15Z, finished=2026-04-22T08:57:15Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
-- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Est vs actual**: exec est=240s · actual=150s · ratio=0.63
 - **Depends on**: §5, §6
 
 > **organise:** §9 stays at position 9 — planning.md wiring comes after the mirror reference files (§5, §6, §7) settle. Split from §10 because issue creation + area-label derivation (§9) is a distinct concern from overlap discovery (§10); one sets up identity, the other queries other plans. No reorder. (actual=12s, est=15s)
@@ -442,6 +442,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §9 has 6 concrete requirements: (a) new step 6.5 — area label derivation per issue-mirror.md spec; (b) new step 6.75 — issue creation when `plan_storage: github-issue`; (c) new step 6.8 — first body sync + first comment; (d) all new steps no-op when `plan_storage: none` (frontmatter gate); (e) gh failure handling — warn + queue + continue; (f) current step 8 commit message format unchanged. Files (planning.md only) covers. Verification rung = **shell** (`grep -nE "^(6\.5|6\.75|6\.8)\."`) returns 3 — exercises (a)/(b)/(c) step presence. (d)/(e) covered by manual validation on dogfood runs. (f) is a preservation constraint — verified by `grep` absence of edits to step 8. No new requirements. (actual=60s, est=90s)
 > **re-organise:** §9 stays at position 9 — first planning.md wiring section. Paired with §10. No post-review changes. (actual=6s, est=6s)
 > **re-prioritise:** §9 stays mandatory — issue creation is Phase 1's entry to the mirror. (actual=6s, est=6s)
+> **implementation:** Edited `skills/forge/references/planning.md` — inserted three new sub-steps between step 6 (self-check) and step 7 (compute estimate): 6.5 (area label derivation, gated on config + `plan_storage: github-issue`), 6.75 (gh issue create, with fallback to pending-sync.jsonl on failure), 6.8 (first "awaiting review" comment post). **Bonus scope:** rewrote step 8 to drop the plan commit (plan file is under `.forge/` which is gitignored by §1 — the former `git add .forge/plans/.../iteration-N.md` is a no-op against the gitignore); updated step 8's user-facing print to show root path + optional Mirror URL line + optional Worktree line. This bonus was necessary — my original §9 plan said "step 8 commit format unchanged" but under the new layout the commit literally can't happen. Caught during execution, noted here so refinement can incorporate this rule in future iterations. Requirements walkthrough: ✓ (a)/(b)/(c) — steps 6.5/6.75/6.8 present and gated correctly; ✓ (d) all new steps no-op on `plan_storage: none`; ✓ (e) gh failure handling — create failure queues + falls through; (f) step 8 commit format requirement couldn't be preserved literally but intent — "commit on feature branch" — no longer applies to plan file. Verification: `grep -nE "^(6\.5|6\.75|6\.8)\."` returns 3 matches ✓.
+> **timing:** started=2026-04-22T09:36:00Z, finished=2026-04-22T09:38:30Z, actual=150s. Est was 240s → ratio 0.63.
 
 ### 10. Wire cross-plan discovery into planning.md — 4 min — 🔲
 - **Files**: `skills/forge/references/planning.md`
