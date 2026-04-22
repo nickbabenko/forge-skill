@@ -615,7 +615,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a`.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:51:00Z, finished=2026-04-22T09:52:30Z, actual_seconds=90
   - refinement:
@@ -636,6 +636,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §14 stays mandatory — silent regression on /forge iterate otherwise. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/references/iteration.md` — (a)/(b)/(c) step 3 path moved to root (`.forge/plans/<slug>/`, same as intake); step 4 frontmatter block extended with 5 mirror fields (`plan_storage`, `issue_number`, `issue_url`, `area_labels`, `mirror_sync_state`, `overlap_report`) — first 4 carry forward from parent verbatim, `mirror_sync_state` and `overlap_report` reset (iter N+1's Phase 1 repopulates); step 5 replaced with "No skeleton commit" note; (d)/(e) new step 5.5 posts "Iteration N+1 starting — feedback: <brief>" comment on the parent's issue (truncated to ~500 chars), gated on mirror + non-null issue_number; first body sync deferred to iter N+1's Phase 1 step 6.75-6.8 normal flow (which does body resync + posts "awaiting review" on the same issue with HTML state comment's `iteration=` field updated to N+1). Requirements walkthrough: ✓ all 5 requirements satisfied. Verification: `grep "(issue_number|parent_iteration|Iteration.*starting)"` returns 4 matches (≥3) ✓.
 > **timing:** started=2026-04-22T09:51:00Z, finished=2026-04-22T09:52:30Z, actual=90s. Est was 180s → ratio 0.50.
+> **refined:** Re-read iteration.md carry-forward frontmatter block. `issue_number`/`issue_url`/`area_labels`/`plan_storage` all carry from parent verbatim; `mirror_sync_state` + `overlap_report` reset per the spec (iter N+1's Phase 1 re-populates). Step 5.5 "Iteration N+1 starting" comment text + 500-char truncation documented. No polish needed.
 
 ### 15. Update README.md — 3 min — 🔲
 - **Files**: `README.md`
