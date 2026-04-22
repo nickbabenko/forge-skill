@@ -505,7 +505,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a` — dogfood on next run.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:41:00Z, finished=2026-04-22T09:44:00Z, actual_seconds=180
   - refinement:
@@ -526,6 +526,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §11 stays mandatory — mid-refinement mirror visibility is load-bearing. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/references/refinement.md` with 3 mirror hook sites: (Hook 1) `/forge whole-plan-pre` step 10 rewritten to "No commit" (plan gitignored) + new step 11 "Mirror sync" gated on `plan_storage: github-issue`, triggers on last chunk with body resync + pass-summary comment, failure → queue; (Hook 2) `/forge whole-plan-post` section rewritten to add "Same no-commit" note + new `**Mirror sync**` paragraph with the symmetric behaviour; (Hook 3) `/forge refine-step` step 7 rewritten to "No commit" + new step 8 "Mirror sync" that always drains queue + always resyncs body on any tick + posts pass-summary comment only when last box for the pass ticks. All hooks no-op on `plan_storage: none`. Bonus scope: because the plan is now gitignored (§1 + §3), the original `git add && git commit` lines in all three iteration loops were non-operative under the new layout — replaced with "No commit" notes. Requirements walkthrough: ✓ (a) Hook 1 at whole-plan-pre boundary; ✓ (b) Hook 2 at per-section pass completion (detects "last tick"); ✓ (c) Hook 3 at whole-plan-post boundary; ✓ (d) drain queue before fresh sync; ✓ (e) ≤5 comments per run (1 pre + up to 3 per-section passes + 1 post); ✓ (f) all three hooks gated on `plan_storage: github-issue`. Verification: `grep "(post comment|resync body|mirror sync|plan_storage|Mirror sync)"` returns ≥5 matches across 3 hook sites ✓.
 > **timing:** started=2026-04-22T09:41:00Z, finished=2026-04-22T09:44:00Z, actual=180s. Est was 240s → ratio 0.75.
+> **refined:** Re-read refinement.md 3 mirror hook sites. Whole-plan-pre (last chunk gate → comment) + refine-step (last-tick-for-pass detection → comment) + whole-plan-post hook logic is consistent. All 3 sites gated on `plan_storage: github-issue`. Cadence table in issue-mirror.md matches trigger points here. "No commit" notes are symmetric across all 3 iteration loops. No polish needed.
 
 ### 12. Wire mirror sync into execution.md (per-section) — 4 min — 🔲
 - **Files**: `skills/forge/references/execution.md`
