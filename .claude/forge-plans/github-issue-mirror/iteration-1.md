@@ -27,7 +27,7 @@ brief: |
   'Forge plan: #<issue>'.
 iteration: 1
 parent_iteration: null
-status: refining_complete
+status: executing
 complexity: high
 signals: [backend]
 refine_passes_target: 1
@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 0
+sections_complete: 1
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -56,10 +56,10 @@ phase_timings:
     started_at: 2026-04-22T08:22:53Z
     finished_at: 2026-04-22T09:10:00Z
   execution:
-    started_at: null
+    started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:10:00Z
+last_updated: 2026-04-22T09:11:30Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -143,9 +143,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a` — doc change, next `/forge` run dogfoods it (deferred).
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:10:30Z, finished=2026-04-22T09:11:30Z, actual_seconds=60
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
@@ -153,7 +153,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:49:00Z, finished=2026-04-22T08:50:00Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
-- **Est vs actual**: exec est=180s · actual=null · ratio=null
+- **Est vs actual**: exec est=180s · actual=60s · ratio=0.33
 
 > **organise:** §1 stays at position 1 — base-infra section with no upstream deps; every downstream section assumes `.forge/` exists and is configured. No reorders within chunk 1 (§1–§10). Considered moving §16 adjacent to §5 to cluster schema edits, but kept current order to avoid renumbering churn — §6 forward-references Summary per §16 with a note instead. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Init is the precondition for every downstream section — `.forge/` creation + gitignore write blocks paths, schema, intake, SKILL.md. Not optional. (actual=12s, est=15s)
@@ -161,6 +161,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §1 has 5 concrete requirements: (a) new intake step 0 creates `.forge/` + `.forge/plans/` at root with `mkdir -p`; (b) writes `.forge/.gitignore` with `plans/*/pending-sync.jsonl` if absent; (c) appends `.forge/` to root `.gitignore` if not already ignored (substring match); (d) runs from root cwd (pre-worktree); (e) idempotent. Files list (intake.md only) covers the single target. Verification rung = **shell** (grep for step 0 heading) — parses; exercises (a)–(e) via the step body it matches. Verification is surface-level for a doc pass — actual idempotency (requirement e) is covered by manual validation via dogfooding. No new requirements surfaced. (actual=60s, est=90s)
 > **re-organise:** §1 stays at position 1 — no post-review changes. fact-check and requirements surfaced no structural deltas for this section. Dep flow intact (§1 remains precondition for §2–§17). (actual=6s, est=6s)
 > **re-prioritise:** §1 stays mandatory — no post-review priority change. Init remains the precondition for every downstream section; no evidence emerged that it could be deferred or dropped. (actual=6s, est=6s)
+> **implementation:** Edited `skills/forge/references/intake.md` — inserted new step 0 "Init `.forge/`" at line 15, before existing step 1 "Slug the brief". Requirements walkthrough: ✓ (a) mkdir -p .forge/plans; ✓ (b) write .forge/.gitignore with `plans/*/pending-sync.jsonl` if absent; ✓ (c) append `.forge/` to root `.gitignore` if not already ignored (substring match); ✓ (d) runs from root cwd pre-worktree; ✓ (e) idempotent via absence-check guards. No renumbering — existing steps 1-10 unchanged. Verification: `grep -n "^0\. \*\*Init "` returns match at line 15 ✓.
+> **timing:** started=2026-04-22T09:10:30Z, finished=2026-04-22T09:11:30Z, actual=60s. Est was 180s → ratio 0.33.
 
 ### 2. Path migration: `.claude/forge-plans/` → `.forge/plans/` — 3 min — 🔲
 - **Files**: `skills/forge/SKILL.md`, `skills/forge/references/intake.md`, `skills/forge/references/planning.md`, `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`, `skills/forge/references/iteration.md`, `skills/forge/references/plan-schema.md`, `README.md`

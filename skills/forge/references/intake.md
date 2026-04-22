@@ -12,6 +12,14 @@ Turn a free-form brief into a stable identifier, a dedicated git worktree, a des
 
 ## Steps
 
+0. **Init `.forge/`** (root-level, idempotent). Before worktree creation:
+   - `mkdir -p .forge/plans` at the root repo — creates both the top-level directory and the `plans/` subdirectory in one call.
+   - If `.forge/.gitignore` doesn't exist, create it containing the single line `plans/*/pending-sync.jsonl`. This keeps retry queues local by default while leaving plan files eligible for the root repo's own gitignore rules to decide.
+   - If the root `.gitignore` doesn't already ignore `.forge/` (substring match — check each line for the literal `.forge/`), append `.forge/` on its own line. Forge state is local by default; users can un-ignore deliberately if they want to commit it.
+   - Runs from the **root cwd**, not a worktree — the worktree hasn't been created yet.
+
+   This step is a no-op on re-runs: each check (file-exists, substring-match) guards against clobbering existing user edits.
+
 1. **Slug the brief.** Lowercase, kebab-case, ≤4 words, drop articles and filler. Examples:
    - "Add a tab bar to the bottom navigation" → `tab-bar-navigation`
    - "Rename useDraftSave to useAutosaveLegacy across admin" → `rename-usedraftsave`
