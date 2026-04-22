@@ -49,8 +49,8 @@ The feedback is treated like a mini-brief, but with the prior iteration's resear
    - If the worktree directory still exists: `cd <worktree_path>`. Every subsequent step in this iteration runs inside it, on the existing `forge/<slug>` branch (which continues to accumulate commits across iterations).
    - If the worktree was removed but the branch still exists: recreate with `git worktree add <worktree_path> forge/<slug>` from the root.
    - If both the worktree and the branch are gone (post-merge cleanup): treat this as a new plan. Re-cut from `base_branch` — run the Phase 0 worktree-creation step with a fresh branch (`forge/<slug>-iter<N+1>` if `forge/<slug>` collides), copy forward the prior iteration's `# Research notes`, and continue.
-3. Create `iteration-<N+1>.md` inside the worktree's `.forge/plans/<slug>/` directory. Copy the prior file's `# Research notes` section forward (it's still useful).
-4. Frontmatter for the new iteration — carry forward the worktree fields from iteration N:
+3. Create `iteration-<N+1>.md` at root `.forge/plans/<slug>/` directory (plans live at root, not inside worktrees — same as intake.md). Copy the prior file's `# Research notes` section forward (it's still useful).
+4. Frontmatter for the new iteration — carry forward worktree + mirror fields from iteration N:
    ```yaml
    iteration: <N+1>
    status: planning
@@ -61,8 +61,24 @@ The feedback is treated like a mini-brief, but with the prior iteration's resear
    worktree_path: <same as parent, or refreshed if recreated>
    branch: <same as parent, or refreshed if recreated>
    base_branch: <same as parent>
+   # Mirror fields carry forward verbatim — iter N+1 posts on the same issue
+   plan_storage: <same as parent>
+   issue_number: <same as parent>
+   issue_url: <same as parent>
+   area_labels: <same as parent — may be refined during iter N+1's Phase 1>
+   mirror_sync_state:
+     last_body_sync_at: null         # reset — first sync of iter N+1 will populate
+     last_comment_sync_at: null
+     pending_sync_count: 0
+   overlap_report: null               # reset — iter N+1's Phase 1 recomputes
    ```
-5. Commit the skeleton: `git commit -m "forge: intake <slug> iter <N+1>"`.
+5. **No skeleton commit** — plan file at root is gitignored under the new layout (same as Phase 0 intake).
+
+5.5. **Post "Iteration N+1 starting" comment** (gated on `plan_storage: github-issue` AND `issue_number` carried forward non-null):
+   ```
+   gh issue comment <issue_number> --body "Iteration <N+1> starting — feedback: <brief verbatim, truncated to ~500 chars>"
+   ```
+   First body sync of iter N+1 happens at end of its Phase 1 (per planning.md step 6.75-6.8's normal flow — which, on an existing issue, does a body resync + posts the "Phase 1 complete — awaiting review" comment with the iter N+1 plan state; the HTML state comment's `iteration=` field updates to N+1). No-op when `plan_storage: none`.
 6. Run a **scoped** Phase 1: only research files mentioned in or implied by the feedback. Don't re-explore the whole codebase. Reuse the prior `# Research notes` and append delta findings.
 7. Decompose the feedback into sections, same rules as Phase 1.
 8. Pause for review (same gate as Phase 1).

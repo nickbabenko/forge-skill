@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 13
+sections_complete: 14
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:50:30Z
+last_updated: 2026-04-22T09:52:30Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -602,9 +602,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a`.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:51:00Z, finished=2026-04-22T09:52:30Z, actual_seconds=90
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
@@ -612,7 +612,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T09:01:30Z, finished=2026-04-22T09:02:20Z, actual_seconds=50
     - re-organise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
-- **Est vs actual**: exec est=180s · actual=null · ratio=null
+- **Est vs actual**: exec est=180s · actual=90s · ratio=0.50
 - **Depends on**: §5, §6
 
 > **organise:** §14 stays at position 14 — iteration wiring is the last phase-level concern after refinement + execution are settled. Smaller est (180s) than §11-§13 because iteration.md's changes are mostly carry-forward plumbing. No reorder. (actual=12s, est=15s)
@@ -621,6 +621,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §14 has 5 concrete requirements: (a) `issue_number` + `issue_url` carry forward from parent frontmatter verbatim; (b) `parent_iteration` set to N (already specced in current iteration.md:57); (c) first action after frontmatter setup — post "Iteration N+1 starting — feedback: <brief>" comment on parent's issue; (d) first body sync of iter N+1 overwrites body cleanly with iter N+1 state (HTML state marker's `iteration=` updates); (e) all no-op when `plan_storage: none`. Files (iteration.md only) covers. Verification rung = **shell** (`grep -nE "(issue_number|parent_iteration|Iteration.*starting)"` returns ≥3). (d)/(e) via manual validation. No new requirements. (actual=50s, est=90s)
 > **re-organise:** §14 stays at position 14 — iteration wiring closes the phase-wiring block. No post-review structural changes. (actual=6s, est=6s)
 > **re-prioritise:** §14 stays mandatory — silent regression on /forge iterate otherwise. (actual=6s, est=6s)
+> **implementation:** Edited `skills/forge/references/iteration.md` — (a)/(b)/(c) step 3 path moved to root (`.forge/plans/<slug>/`, same as intake); step 4 frontmatter block extended with 5 mirror fields (`plan_storage`, `issue_number`, `issue_url`, `area_labels`, `mirror_sync_state`, `overlap_report`) — first 4 carry forward from parent verbatim, `mirror_sync_state` and `overlap_report` reset (iter N+1's Phase 1 repopulates); step 5 replaced with "No skeleton commit" note; (d)/(e) new step 5.5 posts "Iteration N+1 starting — feedback: <brief>" comment on the parent's issue (truncated to ~500 chars), gated on mirror + non-null issue_number; first body sync deferred to iter N+1's Phase 1 step 6.75-6.8 normal flow (which does body resync + posts "awaiting review" on the same issue with HTML state comment's `iteration=` field updated to N+1). Requirements walkthrough: ✓ all 5 requirements satisfied. Verification: `grep "(issue_number|parent_iteration|Iteration.*starting)"` returns 4 matches (≥3) ✓.
+> **timing:** started=2026-04-22T09:51:00Z, finished=2026-04-22T09:52:30Z, actual=90s. Est was 180s → ratio 0.50.
 
 ### 15. Update README.md — 3 min — 🔲
 - **Files**: `README.md`
