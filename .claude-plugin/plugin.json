@@ -1,0 +1,11 @@
+{
+  "name": "forge",
+  "description": "Brief → researched plan → multi-pass refinement → section-by-section execution. Autonomous loop driver with upfront time estimates.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Nick Babenko"
+  },
+  "homepage": "https://github.com/nickbabenko/forge-skill",
+  "repository": "https://github.com/nickbabenko/forge-skill",
+  "license": "MIT"
+}

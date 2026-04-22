@@ -1,0 +1,119 @@
+# Phase 1 — Planning
+
+## Goal
+
+Produce a researched, sectioned plan that's ready to execute. Each section must be sized so a single `/loop` iteration can complete it (≤5 min wall clock).
+
+## Where this runs
+
+Phase 1 runs inside the worktree Phase 0 created (`.claude/worktrees/<slug>/`, on branch `forge/<slug>` cut from `base_branch`). All reads (codebase exploration), writes (plan body), and commits happen in that worktree. The base branch is not touched. Under `--in-place`, this step runs at the root on the current branch instead.
+
+## Steps
+
+1. **Spawn Explore agents in parallel.** Number of agents = `min(3, distinct_signals)`:
+   - 1 signal → 1 agent.
+   - 2 signals → 2 agents (one per signal area).
+   - 3+ signals → 3 agents (group related signals into one agent if needed).
+
+   Each agent gets:
+   - The brief verbatim.
+   - The signal it owns (e.g. "focus on UI"; "focus on backend/schema").
+   - Instruction: identify existing patterns to reuse, files to touch, gotchas. Report file paths with line numbers.
+
+2. **Synthesise findings into the plan body.** Append to the plan file (after frontmatter):
+
+   ```markdown
+   # <Title derived from brief>
+
+   ## Context
+   <2–4 sentences: why this change, what problem it solves, what success looks like.>
+
+   ## Research notes
+   - <Key finding from agent 1, with file:line refs.>
+   - <Key finding from agent 2.>
+   - <Existing utilities/patterns to reuse.>
+   - <Gotchas / things to avoid.>
+
+   ## Sections
+   <Sections go here, see below.>
+   ```
+
+3. **Decompose into sections.** Each section is a unit of work that:
+   - Touches a small, named set of files.
+   - Has a single observable outcome.
+   - Can plausibly finish in ≤5 minutes of execution work.
+   - **Has a concrete Verification step**, picked by walking the ranked ladder in `references/verification-modes.md`: shell → file assertion → unit test → http/curl → integration test → browser (MCP) → simulator (MCP) → e2e → manual. Pick the first rung that actually covers the section's outcome; don't skip upward for aesthetics. If the section falls out the bottom without matching a Must-be-manual case, it's underscoped — split or reshape.
+   - **Has a Requirements bullet list** — concrete claims the execution loop will walk through item by item.
+   - **Has a Manual validation step** — one line describing what the user (not the AI) must click/see/hit after the section ships to trust it. If the section's Verification is already `manual` (rung 9), the Manual validation field must match the Verification's 5-field contract (*what / where / pass / est / why*) from `verification-modes.md`. Otherwise a one-liner suffices (e.g. "open /tabs, confirm 5 icons visible, tap each"). Use `n/a` only when the section is pure internal refactor with type-check-only meaningful confirmation. This field feeds the post-run validation checklist and the `manual_validation` estimate — see `estimation.md`.
+
+   At the end of this step, ensure `phase_timings.planning.started_at` is already set (Phase 0 stamped it at intake). Planning phase actual minutes are measured from that stamp to the finish-stamp in step 7.
+
+   If a section feels >5 min, split it. Common split patterns:
+   - Schema change → migration → consumers.
+   - New component → wire it in → style it.
+   - Add API → add types → wire UI.
+
+4. **Tag each section.** Tags drive downstream routing:
+   - `ui` — triggers mandatory `/critique` during refinement (see `critique.md`).
+   - `backend`, `infra`, `refactor`, `bugfix` — informational, used in calibration.
+   - `gate: true` — forces a user pause before this section's execution.
+
+5. **Section format:** see `plan-schema.md`. Every section must include Files, Description, **Requirements**, Verification, **Manual validation**, Tags, Review passes checklist, Implementation checklist, and an empty **Timing** block (loops populate it). A section missing Requirements or Manual validation is a Phase 1 bug — Phase 2 will halt on it.
+
+6. **Self-check before handoff.** Before setting `status: awaiting_review`, scan every section and confirm:
+   - Files list is non-empty (or explicitly tagged "verification only" for audit-style sections).
+   - Description is present and non-narrative (imperative, concrete).
+   - Requirements has ≥1 bullet.
+   - Verification names a rung from `verification-modes.md` and is runnable as-written (shell command, file assertion, test path, curl, MCP action, or — if rung 9 — carries all 5 manual-contract fields).
+   - Manual validation is present (or explicitly `n/a` with a justification); if Verification is rung 9, Manual validation must mirror the 5-field contract.
+   - Timing block is present and empty (all `null`) — loops fill it.
+   - Dependencies resolve (every §N reference points at a real preceding section).
+
+   If any section fails the self-check, fix it before handoff. This is the Phase 1.5 guard.
+
+7. **Compute time estimate** (see `estimation.md`). Write to frontmatter:
+   ```yaml
+   estimated_minutes:
+     planning: <actual minutes spent in this phase, measured from phase_timings.planning>
+     refinement: <calculated>
+     execution: <calculated>
+     manual_validation: <sum of per-section manual-validation seconds ÷ 60>
+     total: <planning + refinement + execution + manual_validation>
+   total_sections: <count>
+   ```
+   Set `phase_timings.planning.finished_at` to now.
+
+8. **Commit the plan + set status + pause.** Update frontmatter:
+   ```yaml
+   status: awaiting_review
+   ```
+   Then commit the plan body so the feature branch has a reviewable artefact:
+   ```
+   git add .claude/forge-plans/<slug>/iteration-<N>.md
+   git commit -m "forge: plan <slug> iter <N>"
+   ```
+
+   Print to user:
+   ```
+   ✓ Plan ready: <worktree_path>/.claude/forge-plans/<slug>/iteration-<N>.md
+     Branch: forge/<slug>   Base: <base_branch>
+     <total_sections> sections
+     AI work: ~<ai_subtotal>min (planning <p> · refinement <r> · execution <e>)
+     + your validation: ~<mv>min (opening the app, clicking through sections)
+     = ~<total>min all-in
+
+   Review the plan (edit the file in the worktree if needed), then run `/forge continue` to proceed.
+   ```
+   Under `--in-place`, drop the Branch/Base line and use the root path for the plan file.
+   The two-line split is deliberate: the AI number is what forge spends; the validation number is what **you** spend. A 13h plan is often "3h AI + 10h validation" in disguise, or the inverse — the split exposes which half is the problem.
+
+9. **Stop.** Don't auto-continue. The user gate is mandatory.
+
+## Don't
+
+- Don't do any implementation in Phase 1 — only the plan file is touched.
+- Don't make sections larger than 5 min — split aggressively.
+- Don't skip the Verification field. A section without verification can't be marked done in Phase 3.
+- **Don't skip the Requirements field.** Phase 2's requirements pass will halt on sections without it.
+- Don't write narrative prose for sections — they're checklists, not docs.
+- Don't hand off to Phase 2 without running the self-check in step 6. Let Phase 2 find drift during fact-check; let Phase 1 catch missing fields here.

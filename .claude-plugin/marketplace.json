@@ -1,0 +1,14 @@
+{
+  "name": "forge",
+  "owner": {
+    "name": "Nick Babenko"
+  },
+  "plugins": [
+    {
+      "name": "forge",
+      "source": "./",
+      "description": "Brief → researched plan → multi-pass refinement → section-by-section execution. Autonomous loop driver with upfront time estimates.",
+      "version": "0.1.0"
+    }
+  ]
+}
