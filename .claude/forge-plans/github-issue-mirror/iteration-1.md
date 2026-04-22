@@ -688,7 +688,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Re-read the schema's body template + planning.md step order — confirm Summary is positioned correctly (top of body, before Context) and step 5.5 fires after sections are known.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:56:00Z, finished=2026-04-22T09:58:30Z, actual_seconds=150
   - refinement:
@@ -709,6 +709,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §16 stays mandatory — user-added scope; shipping incoherent without it. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/references/plan-schema.md` — (a) body template gained `## Summary` block inserted between `# <Title>` and `## Context` with the 3 sub-elements (opener + `**Outcome**:` + `**Notable**:`); (c) new "### The Summary block" subsection added after "### Evidence blockquotes" explaining purpose (reader onboarding), position (top-of-body), generation timing (end of Phase 1), refinement sweep behaviour (virtual section 0), Review-time "as shipped" counterpart, and that Summary is **required** (self-check fails without it). Edited `skills/forge/references/planning.md` — (d) new step 5.5 "Generate the `## Summary` block" between step 5 (section format) and step 6 (self-check) with 3-sub-element spec + purpose + timing rationale + forward-references to refinement/execution; (e) step 6 (self-check) extended with `## Summary` block check as the first bullet; step 6 closing line updated to "any section OR the Summary fails". Requirements walkthrough: ✓ (a) body template has Summary between title and Context; ✓ (b) 3 sub-elements documented; ✓ (c) Summary-block explanation paragraph added; ✓ (d) step 5.5 present; ✓ (e) self-check extended; ✓ (f) doc note about Review refresh (deferred to §17). Verification: `grep "^## Summary$"` on plan-schema.md returns line 112 ✓; `grep "^5\.5\."` on planning.md returns line 63 ✓.
 > **timing:** started=2026-04-22T09:56:00Z, finished=2026-04-22T09:58:30Z, actual=150s. Est was 240s → ratio 0.63.
+> **refined:** Re-read plan-schema.md `## Summary` block template + "The Summary block" explanation + planning.md step 5.5. Summary block shape (opener + `**Outcome**:` + `**Notable**:`) is consistent across schema template + planning generation spec + refinement sweep spec (§17). Self-check bullet for Summary presence is at the top of the self-check list. No polish needed.
 
 ### 17. Wire Summary into refinement + Review-time refresh — 4 min — 🔲
 - **Files**: `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`
