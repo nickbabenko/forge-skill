@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 10
+sections_complete: 11
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:40:30Z
+last_updated: 2026-04-22T09:44:00Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -495,9 +495,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a` — dogfood on next run.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:41:00Z, finished=2026-04-22T09:44:00Z, actual_seconds=180
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
@@ -505,7 +505,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:58:15Z, finished=2026-04-22T08:59:30Z, actual_seconds=75
     - re-organise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
-- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Est vs actual**: exec est=240s · actual=180s · ratio=0.75
 - **Depends on**: §5, §6, §7
 
 > **organise:** §11 stays at position 11 — first of the phase-wiring sections (§11 refinement, §12/§13 execution, §14 iteration), sits after all reference foundation (§6, §7) and schema (§5). Natural phase-ordering: refinement → execution → iteration, matching forge's own lifecycle. No reorder. (actual=12s, est=15s)
@@ -514,6 +514,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §11 has 6 concrete requirements: (a) Hook 1 after whole-plan-pre's commit — body resync + pass-summary comment; (b) Hook 2 at per-section refine-step completion — comment posted when last box ticks for that pass; (c) Hook 3 after whole-plan-post's commit — body resync + pass-summary comment; (d) hooks drain `pending-sync.jsonl` before attempting fresh sync; (e) total comment budget ≤5 refinement-phase comments for typical run; (f) all hooks gated on `plan_storage == "github-issue"`. Files (refinement.md only) covers. Verification rung = **shell** (`grep -nE "(post comment|resync body|mirror sync|plan_storage)"` returns ≥5 matches) — exercises hook site presence. (d)/(e)/(f) via manual validation on dogfood. No new requirements. (actual=75s, est=90s)
 > **re-organise:** §11 stays at position 11 — opens phase-wiring block. fact-check tightened hook line-ranges inline (112–115, 155–162, 125) but position didn't change. No post-review reorder. (actual=6s, est=6s)
 > **re-prioritise:** §11 stays mandatory — mid-refinement mirror visibility is load-bearing. (actual=6s, est=6s)
+> **implementation:** Edited `skills/forge/references/refinement.md` with 3 mirror hook sites: (Hook 1) `/forge whole-plan-pre` step 10 rewritten to "No commit" (plan gitignored) + new step 11 "Mirror sync" gated on `plan_storage: github-issue`, triggers on last chunk with body resync + pass-summary comment, failure → queue; (Hook 2) `/forge whole-plan-post` section rewritten to add "Same no-commit" note + new `**Mirror sync**` paragraph with the symmetric behaviour; (Hook 3) `/forge refine-step` step 7 rewritten to "No commit" + new step 8 "Mirror sync" that always drains queue + always resyncs body on any tick + posts pass-summary comment only when last box for the pass ticks. All hooks no-op on `plan_storage: none`. Bonus scope: because the plan is now gitignored (§1 + §3), the original `git add && git commit` lines in all three iteration loops were non-operative under the new layout — replaced with "No commit" notes. Requirements walkthrough: ✓ (a) Hook 1 at whole-plan-pre boundary; ✓ (b) Hook 2 at per-section pass completion (detects "last tick"); ✓ (c) Hook 3 at whole-plan-post boundary; ✓ (d) drain queue before fresh sync; ✓ (e) ≤5 comments per run (1 pre + up to 3 per-section passes + 1 post); ✓ (f) all three hooks gated on `plan_storage: github-issue`. Verification: `grep "(post comment|resync body|mirror sync|plan_storage|Mirror sync)"` returns ≥5 matches across 3 hook sites ✓.
+> **timing:** started=2026-04-22T09:41:00Z, finished=2026-04-22T09:44:00Z, actual=180s. Est was 240s → ratio 0.75.
 
 ### 12. Wire mirror sync into execution.md (per-section) — 4 min — 🔲
 - **Files**: `skills/forge/references/execution.md`

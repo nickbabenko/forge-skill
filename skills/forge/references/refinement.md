@@ -109,20 +109,29 @@ This command runs **organise and prioritise together in one iteration** (for pla
      ```
      Each must cite a concrete decision for *this* section — "moved to §2, was §4, groups with nav chrome" or "flagged optional — duplicates §7's verification". Global "no changes" only if every section's blockquote says so, each naming what was checked.
    - Tick `[x] organise` and `[x] prioritise` on this section.
-10. **Commit once for the chunk:**
-    ```
-    git add .forge/plans/<slug>/ && git commit -m "forge: refine <slug> [organise+prioritise] (<N> sections)"
-    ```
-11. **Exit.** The next 1m tick of this loop fires a fresh iteration; if all boxes are now ticked it'll exit immediately (no-op). After enough no-ops the loop driver stops, and the outer skill moves on to `Skill(loop, "1m /forge refine-step")`.
+10. **No commit.** Under the new root-plan layout (post iter 1 §3 landing), the plan file lives at root in `.forge/plans/<slug>/iteration-<N>.md` which is gitignored. There's nothing to commit on the feature branch — the plan write from the iteration's in-memory edits is already persisted to disk.
+
+11. **Mirror sync** (gated on `plan_storage: github-issue`): at the pass boundary (when this chunk completes and it's the **last** chunk — i.e. every `[x] organise` / `[x] prioritise` is now ticked), drain `pending-sync.jsonl` oldest-first, then: resync the issue body (rendered from the now-updated plan) and post a comment:
+   ```
+   Refinement · organise + prioritise complete — <N> sections, estimate <delta-if-any>.
+   ```
+   On any gh failure, queue to `pending-sync.jsonl` and continue. For not-last chunks (e.g. §1-§10 of a 17-section plan while §11-§17 still pending), skip the comment; still drain the queue. No-op when `plan_storage: none`. See `references/issue-mirror.md` → Sync cadence.
+
+12. **Exit.** The next 1m tick of this loop fires a fresh iteration; if all boxes are now ticked it'll exit immediately (no-op). After enough no-ops the loop driver stops, and the outer skill moves on to `Skill(loop, "1m /forge refine-step")`.
 
 ### `/forge whole-plan-post` iteration logic
 
-Identical to `whole-plan-pre`, except for two things:
+Identical to `whole-plan-pre`, except for three things:
 
 - Scans for unticked `[ ] re-organise` / `[ ] re-prioritise` instead of organise/prioritise.
 - When reading sections, **also reads the existing evidence blockquotes from fact-check, requirements, and critique** — those are the motivating deltas for the re-pass. Evidence blockquotes reference what changed since the original organise/prioritise: "no post-review changes — re-checked deps, still §1→§3→§5 order" or "moved §9 later — critique flagged its empty-state gap in §6 is upstream now".
+- Same "no commit" (plan is gitignored) — the only side-effect on the feature branch is from the mirror sync hook below.
 
-Commit message: `forge: refine <slug> [re-organise+re-prioritise] (<N> sections)`.
+**Mirror sync** (gated on `plan_storage: github-issue`): at the pass boundary (last chunk complete, every `[x] re-organise` / `[x] re-prioritise` ticked), drain `pending-sync.jsonl`, then resync body + post:
+```
+Refinement · re-organise + re-prioritise complete — <no-change | changes-list>.
+```
+Failure → queue + continue.
 
 ### `/forge refine-step` iteration logic
 
@@ -152,10 +161,19 @@ Handles **per-section passes only**: fact-check, requirements, and critique (for
    ```
    The blockquote must contain substance. The timing parenthetical is not optional; it's how we spot drift.
 6. Tick the `[<pass>]` checkbox for this section.
-7. Commit:
-   ```
-   git add .forge/plans/<slug>/ && git commit -m "forge: refine <slug> §<n> [<pass>]"
-   ```
+7. **No commit.** Plan file is at root and gitignored under the new layout — the in-memory edit-to-disk from step 6 is the only persistence. Feature branch gets nothing from refinement.
+
+8. **Mirror sync** (gated on `plan_storage: github-issue`): always drain `pending-sync.jsonl` first (oldest entries, stop on first failure). Then:
+   - Resync the issue body if **any** section's box just ticked in this iteration (the issue body reflects the plan's current state — always re-render).
+   - If this iteration's tick was the **last** `[ ] <pass>` box for the current pass across all sections (i.e. the pass has now completed), post a comment:
+     ```
+     Refinement · <pass> complete — <N> sections, <summary>.
+     ```
+     Where `<summary>` captures what the pass did (e.g. fact-check: "<drift-count> line-range drifts corrected, estimate <delta>"; requirements: "<added-count> new requirements surfaced, estimate <delta>"; critique: "<N> ui sections reviewed").
+   - If this isn't the last tick for the pass: skip the comment, keep the body resync.
+
+   Failure handling: queue to `pending-sync.jsonl` per `issue-mirror.md` § Retry queue. Never halt. No-op when `plan_storage: none`.
+
 #### Step 3 — exit
 
 1. **Anti-batch guard.** `/forge refine-step` ticks exactly one (section, pass) box per iteration. Ticking multiple boxes — even across different per-section passes — is a contract violation.
