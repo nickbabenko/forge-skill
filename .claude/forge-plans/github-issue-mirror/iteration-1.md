@@ -357,7 +357,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Walk through the retry queue example mentally — confirm a stuck entry after 5 attempts is recoverable (user edits `.failed` file manually, re-queues).
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:27:00Z, finished=2026-04-22T09:31:30Z, actual_seconds=270
   - refinement:
@@ -378,6 +378,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §7 stays mandatory — retry queue + PR snippet + failure modes are all load-bearing. (actual=6s, est=6s)
 > **implementation:** Appended to `skills/forge/references/issue-mirror.md`: (a) `## Sync cadence` with trigger table (8 rows) + comment budget calc; (b) `## Retry queue` with JSONL format, processing algorithm, max-attempts=5 overflow to `.failed` + worked example; (c) `## Failure modes` with 7-row table covering gh-unauthed, transient network, rate limit, permissions, issue-deleted-mid-run, missing labels, 65k body overflow; (d) `## PR body snippet` with Template subsection using `### PR body snippet` heading level (correct for Review-subsection) + fallback when mirror off + explanation of why it's local-only. Requirements walkthrough: ✓ (a) Sync cadence table enumerates each trigger; ✓ (b) Retry queue with JSONL worked example + max 5 attempts + .failed overflow; ✓ (c) Failure modes covers required scenarios (gh missing, create fail, transient, issue-deleted) + extras; ✓ (d) PR body snippet with fenced markdown template opening `Forge plan: #<issue>`. Verification: `grep -cE "^## (Sync cadence|Retry queue|Failure modes|PR body snippet)$"` returns 4 ✓ (corrected from initial 5 — inner template heading demoted to ### since it's a Review subsection).
 > **timing:** started=2026-04-22T09:27:00Z, finished=2026-04-22T09:31:30Z, actual=270s. Est was 300s → ratio 0.90.
+> **refined:** Re-read issue-mirror.md part 2 (Sync cadence + Retry queue + Failure modes + PR body snippet). Sync cadence trigger table matches refinement.md hook sites (§11) + execution.md per-section/Review hooks (§12/§13). Retry queue JSONL format documented with worked example — `attempts`/`last_error` field names used consistently across the spec + failure-modes table. PR body snippet uses `### PR body snippet` (H3) matching execution.md's Review subsection level (§13). No polish needed.
 
 ### 8. Create cross-plan-discovery.md — 4 min — 🔲
 - **Files**: `skills/forge/references/cross-plan-discovery.md`
