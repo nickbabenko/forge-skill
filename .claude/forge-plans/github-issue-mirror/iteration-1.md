@@ -337,14 +337,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `test -f skills/forge/references/cross-plan-discovery.md && grep -cE "^## " skills/forge/references/cross-plan-discovery.md` returns ≥3 (query + algorithm + output sections at minimum).
 - **Manual validation**: Mentally walk through the overlap scoring with two synthetic issues — confirm the Conflict vs Adjacent classification produces the expected result.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:38:00Z, finished=2026-04-22T08:38:45Z, actual_seconds=45
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -352,6 +352,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §8 stays at position 8 — no hard dep on §5/§6/§7 (discovery is an independent algorithm reading issues' body + labels, not the same contracts as the mirror), but logically belongs after the mirror foundation. Position 8 groups it with the core feature sections. Considered earlier position (between §5 and §6) but kept here to preserve the "reference files first, wiring last" shape of the plan. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Cross-plan discovery is an explicit user-added scope item (the feature that turns the mirror into a coordination layer, not just a log). Dropping it breaks the multi-user use case the user flagged. Not optional. (actual=12s, est=15s)
+> **fact-check:** Glob for `skills/forge/references/cross-plan-discovery.md` — **[new]**, confirmed absent. `gh issue list` flags (`--label`, `--state`, `--json`) are standard gh-cli; no version drift. Algorithm (file-overlap + area-overlap set intersection) is self-contained — no prior forge patterns to collide with. No drift. (actual=45s, est=120s)
 
 ### 9. Wire issue creation + area labels into planning.md — 4 min — 🔲
 - **Files**: `skills/forge/references/planning.md`
