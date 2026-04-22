@@ -521,14 +521,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "(issue_number|parent_iteration|Iteration.*starting)" skills/forge/references/iteration.md` returns ≥3 matches reflecting the new carry-forward + comment post behaviour.
 - **Manual validation**: `n/a`.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:44:30Z, finished=2026-04-22T08:45:15Z, actual_seconds=45
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -537,6 +537,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §14 stays at position 14 — iteration wiring is the last phase-level concern after refinement + execution are settled. Smaller est (180s) than §11-§13 because iteration.md's changes are mostly carry-forward plumbing. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Considered optional: iteration-N+1 would fall back to `plan_storage: none` semantics without this, but that's a silent feature regression on /forge iterate — issue_number wouldn't carry forward, and subsequent iterations would create new issues rather than commenting on the existing one. Shipping the mirror feature while leaving iteration broken is incoherent. Not optional. (actual=12s, est=15s)
+> **fact-check:** Read iteration.md:50–69 — confirmed carry-forward block at :53–64 lists `iteration`, `status`, `parent_iteration` (:57), `brief`, `worktree_enabled`, `worktree_path`, `branch`, `base_branch`. §14's plan to add `issue_number` + `issue_url` to this list inserts cleanly. `parent_iteration` already specced (line 57) — no drift there. No drift. (actual=45s, est=120s)
 
 ### 15. Update README.md — 3 min — 🔲
 - **Files**: `README.md`
