@@ -48,6 +48,21 @@ Fact-check is the pass most often skipped and most valuable. It has a concrete c
 
 An iteration that only re-reads the plan file (not the named source files) is not a fact-check. The skill must read the named source files on every fact-check iteration, even if it just read them in a prior iteration — the plan file is authoritative for what to check, source files for what reality is.
 
+### Summary block sweep (virtual section 0)
+
+After all `[ ] fact-check` boxes have ticked across sections 1..N, the fact-check pass runs **one additional sweep** over the `## Summary` block at the top of the plan (added by iter 1 §16):
+
+- Re-read the Opening paragraph, `**Outcome**:` line, and `**Notable**:` bullets.
+- Confirm each claim still matches the current state of the plan (sections may have split/merged, estimates may have shifted, Notable items may have been resolved or new ones surfaced).
+- If drift found, **update the Summary block inline** AND append a `> **summary-refresh:** <what changed>` blockquote directly below the Summary block.
+- If no drift: no blockquote needed, but the sweep itself must happen (the read-and-confirm step is the work).
+
+This is a sweep, not a per-section tick — there's no `[ ] fact-check` checkbox on the Summary. The sweep is part of the fact-check pass's completion criterion: fact-check isn't done until every section **plus** the Summary has been checked.
+
+Same sweep happens at the end of the **requirements** pass, with a `> **requirements-refresh:**` blockquote on drift. The check is: do the Summary's `**Notable**:` bullets still enumerate the actually-notable decisions given what requirements-pass uncovered?
+
+Organise, prioritise, critique, re-organise, re-prioritise **do not sweep the Summary** — those passes operate on section ordering/priority/UX, not on prose claims, so they have no relevant update to make.
+
 ## Requirements contract
 
 Requirements pass catches "Description promises X but Files list doesn't include the file X lives in" — the failure mode where execution starts and discovers the plan is underscoped.

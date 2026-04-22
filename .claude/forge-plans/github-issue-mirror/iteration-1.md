@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 16
+sections_complete: 17
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:58:30Z
+last_updated: 2026-04-22T10:01:00Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -711,9 +711,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Read through refinement.md's description of the fact-check + requirements sweep — confirm it's clear that Summary is a sweep target but not a section. Read execution.md's Review spec — confirm the "as shipped" block lands below the original, not at the end.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:59:00Z, finished=2026-04-22T10:01:00Z, actual_seconds=120
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
@@ -721,7 +721,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T09:04:20Z, finished=2026-04-22T09:05:30Z, actual_seconds=70
     - re-organise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
-- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Est vs actual**: exec est=240s · actual=120s · ratio=0.50
 - **Depends on**: §16
 
 > **organise:** §17 stays at position 17 — final section. Depends on §16 (Summary block defined) and implicitly on §11/§12/§13 (refinement + execution wiring §17 extends). Position 17 respects both explicit and implicit deps. No reorder. (actual=12s, est=15s)
@@ -730,3 +730,5 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §17 has 7 concrete requirements: (a) refinement.md fact-check pass explicitly sweeps the Summary block as a micro-section; (b) refinement.md requirements pass likewise sweeps Summary; (c) organise/prioritise/critique/re-organise/re-prioritise explicitly NOT applicable to Summary — documented; (d) Summary drift updates land inline with `> **summary-refresh:** …` blockquote; (e) execution.md Review appends `## Summary (as shipped)` subsection directly below the original `## Summary`, not at file end; (f) "as shipped" shape mirrors original (opener + Outcome + Notable), describing actual outcomes; (g) original Summary never overwritten. Files (refinement.md + execution.md) covers. Verification rung = **shell** (grep for specific strings in each file) — exercises (a)/(b)/(d) in refinement.md + (e) in execution.md. (c)/(f)/(g) via manual validation on dogfood. No new requirements. (actual=70s, est=90s)
 > **re-organise:** §17 stays at position 17 — final section, Summary wiring. No post-review structural changes. (actual=6s, est=6s)
 > **re-prioritise:** §17 stays mandatory — completes the Summary feature. (actual=6s, est=6s)
+> **implementation:** Edited two files. (1) `skills/forge/references/refinement.md` — added new "### Summary block sweep (virtual section 0)" subsection under "## Fact-check contract" documenting: the virtual-section-0 sweep runs after all section fact-check boxes tick, applies to fact-check + requirements passes only (organise/prioritise/critique/re-organise/re-prioritise explicitly NOT applicable — wrong zoom level for prose claims); on drift, updates Summary inline + appends `> **summary-refresh:**` blockquote; no checkbox on Summary, sweep is part of pass-completion criterion. Matches all of (a)/(b)/(c)/(d) requirements. (2) `skills/forge/references/execution.md` — added new step 4.5 "**`## Summary (as shipped)`**" in Review mechanics (positioned between Manual validation checklist step 4 and PR body snippet step 5) documenting: append as top-level section directly below original `## Summary` (explicitly "NOT at the bottom of the file"); same shape as planned Summary (opener + Outcome + Notable); describes actually-shipped state referencing commits + forge branch; original `## Summary` never overwritten — planned-intent and actual-outcome side-by-side. Matches (e)/(f)/(g) requirements. Requirements walkthrough: ✓ all 7 requirements satisfied. Verification: `grep "(summary-refresh|## Summary \(as shipped\)|Summary block sweep)"` returns 4 matches across both files (2 refinement, 2 execution) ✓.
+> **timing:** started=2026-04-22T09:59:00Z, finished=2026-04-22T10:01:00Z, actual=120s. Est was 240s → ratio 0.50.

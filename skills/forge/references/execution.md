@@ -116,6 +116,19 @@ When the last section transitions to done (either `[x] initial` with `refine_pas
    Paste the output verbatim under the **Changes shipped** heading — do not edit or summarise. If the git log's Files set differs materially from the union of section Files fields, add a one-line note above the log: `Note: git log touched <file> which wasn't in any section's Files list.` This is how the Review earns its keep — by showing what actually shipped versus what the plan claimed.
 4. **Manual validation checklist.** One unchecked box per section whose `Manual validation` field is non-`n/a`. Format: `- [ ] §<n> <title>: <manual validation text verbatim>`. Sections with `Manual validation: n/a` are skipped. The user ticks these in their own time; forge does not.
 
+4.5. **`## Summary (as shipped)`** — append a new top-level section directly below the original `## Summary` block (NOT at the bottom of the file). Same shape as the planned Summary: 1-2 sentence opener + `**Outcome**:` line + `**Notable**:` bullets. Describes what **actually** shipped (referencing commits, actual outcomes, surprises that emerged during execution), not what was planned. The original `## Summary` is never overwritten — planned-intent and actual-outcome sit side-by-side for anyone reading the plan later. Shape:
+
+   ```markdown
+   ## Summary (as shipped)
+
+   <1-2 sentences: what actually shipped, referencing real commit range + the forge/<slug> branch.>
+
+   **Outcome**: <one sentence — what the reader can now do / see at the end state, referencing `#<issue_number>` when mirror on or just the commit range when off.>
+
+   **Notable**:
+   - <3-5 bullets flagging surprises that emerged during execution — drift corrections, scope trims, bonus-scope additions, verification patterns that didn't match the plan, unexpected blockers that got resolved.>
+   ```
+
 5. **PR body snippet.** Append a `### PR body snippet` subsection under `## Review` (positioned after Manual validation checklist). Fenced code block (quadruple-backtick wrapper so the inner triple-backtick markdown fence is clean) containing a copy-pasteable PR body template. Shape:
 
    ````markdown
