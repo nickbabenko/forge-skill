@@ -194,7 +194,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "mkdir -p .forge/plans" skills/forge/references/intake.md` returns at least one line AND `grep -n "git add .claude/forge-plans\|git add .forge/plans" skills/forge/references/intake.md` returns nothing (no plan-commit step remains).
 - **Manual validation**: Read through the rewritten Phase 0 steps end-to-end; confirm the flow is: slug → iteration detection → signals → complexity → base branch → worktree → **plan write at root** → hand-off. No phantom commit step.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -202,7 +202,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:34:15Z, finished=2026-04-22T08:35:00Z, actual_seconds=45
-    - requirements: started=null, finished=null, actual_seconds=null
+    - requirements: started=2026-04-22T08:50:00Z, finished=2026-04-22T08:51:00Z, actual_seconds=60
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
@@ -211,6 +211,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **organise:** §3 stays at position 3 — intake.md rewrite comes after init (§1) + path migration (§2) lands. §3's main surgery (drop the skeleton commit, write plan at root) is distinct from §2's grep-replace, so it's its own section rather than folded into §2. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Intake is Phase 0's entry; without this section the skeleton would still try to write into the old `.claude/forge-plans/` path and attempt a commit. Not optional. (actual=12s, est=15s)
 > **fact-check:** Re-read `skills/forge/references/intake.md` — confirms 10 numbered steps. Verified referenced step numbers match file: step 2 (iteration detection, line 20), step 6 (worktree creation, line 50), step 7 (plan dir + skeleton write, line 56), step 9 (skeleton commit, line 107). §3's plan to modify steps 2/7, remove step 9, preserve step 6 is structurally coherent. No drift. (actual=45s, est=120s)
+> **requirements:** §3 has 6 concrete requirements: (a) step 7 rewritten to write at root `.forge/plans/<slug>/`; (b) step 9 (current skeleton commit) removed; (c) step 2 scan updated to single root path; (d) step 6 worktree creation preserved; (e) new "Where this runs" doc note clarifies cwd split; (f) "Don't" section dropped worktree-anchor note + added "Don't commit the plan file". Files (intake.md only) covers the single target. Verification rung = **shell** (grep for `mkdir -p .forge/plans` presence + `git add .claude/forge-plans|git add .forge/plans` absence) — exercises (a) + (b). (c)/(d)/(e)/(f) covered by manual validation (re-read end-to-end). No new requirements. (actual=60s, est=90s)
 
 ### 4. Update SKILL.md for new layout + cwd split — 4 min — 🔲
 - **Files**: `skills/forge/SKILL.md`
