@@ -143,7 +143,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a` — doc change, next `/forge` run dogfoods it (deferred).
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:10:30Z, finished=2026-04-22T09:11:30Z, actual_seconds=60
   - refinement:
@@ -163,6 +163,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §1 stays mandatory — no post-review priority change. Init remains the precondition for every downstream section; no evidence emerged that it could be deferred or dropped. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/references/intake.md` — inserted new step 0 "Init `.forge/`" at line 15, before existing step 1 "Slug the brief". Requirements walkthrough: ✓ (a) mkdir -p .forge/plans; ✓ (b) write .forge/.gitignore with `plans/*/pending-sync.jsonl` if absent; ✓ (c) append `.forge/` to root `.gitignore` if not already ignored (substring match); ✓ (d) runs from root cwd pre-worktree; ✓ (e) idempotent via absence-check guards. No renumbering — existing steps 1-10 unchanged. Verification: `grep -n "^0\. \*\*Init "` returns match at line 15 ✓.
 > **timing:** started=2026-04-22T09:10:30Z, finished=2026-04-22T09:11:30Z, actual=60s. Est was 180s → ratio 0.33.
+> **refined:** Re-read intake.md step 0. No polish needed — 5 requirements all present in the bulleted sub-list, "root cwd" explicitly called out, idempotency explained. Cross-checked against step 7 (mkdir at root) — step 0's `mkdir -p .forge/plans` creates the parent; step 7's `mkdir -p .forge/plans/<slug>` creates the slug-specific subdir; no duplication or redundant work. No fix applied.
 
 ### 2. Path migration: `.claude/forge-plans/` → `.forge/plans/` — 3 min — 🔲
 - **Files**: `skills/forge/SKILL.md`, `skills/forge/references/intake.md`, `skills/forge/references/planning.md`, `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`, `skills/forge/references/iteration.md`, `skills/forge/references/plan-schema.md`, `README.md`
