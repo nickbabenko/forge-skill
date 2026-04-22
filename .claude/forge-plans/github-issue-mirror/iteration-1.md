@@ -127,14 +127,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "^0\. \*\*Init \`.forge/\`\*\*" skills/forge/references/intake.md` returns a match and the step describes the four requirements above.
 - **Manual validation**: `n/a` — doc change, next `/forge` run dogfoods it (deferred).
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:32:00Z, finished=2026-04-22T08:33:00Z, actual_seconds=60
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -142,6 +142,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §1 stays at position 1 — base-infra section with no upstream deps; every downstream section assumes `.forge/` exists and is configured. No reorders within chunk 1 (§1–§10). Considered moving §16 adjacent to §5 to cluster schema edits, but kept current order to avoid renumbering churn — §6 forward-references Summary per §16 with a note instead. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Init is the precondition for every downstream section — `.forge/` creation + gitignore write blocks paths, schema, intake, SKILL.md. Not optional. (actual=12s, est=15s)
+> **fact-check:** Read `skills/forge/references/intake.md` (130 lines, confirmed). Current structure has 10 numbered steps (step 1 slug → step 10 hand-off). §1 plan to insert a new "step 0" before step 1 is structurally coherent — no renumbering of existing steps needed since "0" prefixes cleanly. §1 cites no source-file line numbers to verify (pure structural insertion). File exists; no drift. Requirements verify via grep for literal strings in intake.md after edit — verification command holds. (actual=60s, est=120s)
 
 ### 2. Path migration: `.claude/forge-plans/` → `.forge/plans/` — 3 min — 🔲
 - **Files**: `skills/forge/SKILL.md`, `skills/forge/references/intake.md`, `skills/forge/references/planning.md`, `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`, `skills/forge/references/iteration.md`, `skills/forge/references/plan-schema.md`, `skills/forge/references/estimation.md`, `README.md`
