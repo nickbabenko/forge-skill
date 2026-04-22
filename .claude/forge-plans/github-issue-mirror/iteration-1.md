@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 5
+sections_complete: 6
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:22:00Z
+last_updated: 2026-04-22T09:26:30Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -317,9 +317,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Read the file end-to-end — confirm someone implementing the mirror could produce a valid issue from this doc alone without consulting planning.md.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:22:30Z, finished=2026-04-22T09:26:30Z, actual_seconds=240
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
@@ -327,7 +327,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:53:00Z, finished=2026-04-22T08:54:15Z, actual_seconds=75
     - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
-- **Est vs actual**: exec est=300s · actual=null · ratio=null
+- **Est vs actual**: exec est=300s · actual=240s · ratio=0.80
 - **Depends on**: §5
 
 > **organise:** §6 stays at position 6 — part 1 of issue-mirror.md (config + issue creation + body layout) is upstream of every mirror-wiring section. Body layout will forward-reference the Summary block added by §16 with a `(Summary added by iter 1 §16 — position at top of body)` note. Split into §6/§7 because ~5min per section ceiling would break a unified file. No reorder. (actual=12s, est=15s)
@@ -336,6 +336,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §6 has 6 concrete requirements: (a) file exists at `skills/forge/references/issue-mirror.md`; (b) `## Config` section documents `.forge/config.json` schema — `plan_storage`, `issue.labels.base`, `issue.labels.areas`, `issue.area_inference`, `issue.assign_author`, `issue.ignore_overlap_paths`; (c) `## Issue creation` section with gh command + failure handling; (d) `## Body layout` section with markdown template + HTML state comment; (e) state comment machine-parseable (`slug=`, `iteration=` regex-extractable); (f) area label derivation spec — glob map + top-level-dir fallback + allowlist filter. Files (1 new file) covers. Verification rung = **shell** (`test -f` + `grep -cE "^## (Config|Issue creation|Body layout)$"` returns 3) — exercises (a), (b), (c), (d) heading presence. (e), (f) covered by manual-validation (content depth read). No new requirements. (actual=75s, est=90s)
 > **re-organise:** §6 stays at position 6 — issue-mirror.md pt 1. No post-review changes. Forward-reference note for Summary (added by §16) remains appropriate. (actual=6s, est=6s)
 > **re-prioritise:** §6 stays mandatory — core reference every mirror-wiring section depends on. (actual=6s, est=6s)
+> **implementation:** Created `skills/forge/references/issue-mirror.md` with opening "overview" paragraph + three required top-level sections: `## Config` (JSON schema with all 6 fields documented in a table + `## Area label derivation` subsection with 5-step algorithm + worked example), `## Issue creation` (exact `gh issue create` command template + frontmatter update shape + `## Failure handling` subsection enumerating 5 failure modes including label-doesn't-exist), `## Body layout` (full markdown template with Summary/Status/Brief/Estimate/Overlap-report/Sections/Review sections + HTML state comment `<!-- forge:state:v1 slug=... iteration=... sections=... synced_at=... -->` with regex-extractable form documented + Summary-mirror note forward-referencing §16). Requirements walkthrough: ✓ (a) file exists; ✓ (b) `## Config` section with all 6 fields + area_inference shape; ✓ (c) `## Issue creation` with gh cmd + failure handling; ✓ (d) `## Body layout` with markdown template + HTML state comment; ✓ (e) state comment machine-parseable (regex documented); ✓ (f) area label derivation spec — glob map → allowlist filter → first-top-level-dir fallback. Verification: `test -f` ✓ + `grep -cE "^## (Config|Issue creation|Body layout)$"` returns 3 ✓.
+> **timing:** started=2026-04-22T09:22:30Z, finished=2026-04-22T09:26:30Z, actual=240s. Est was 300s → ratio 0.80.
 
 ### 7. Extend issue-mirror.md with sync cadence + retry queue + PR snippet — 5 min — 🔲
 - **Files**: `skills/forge/references/issue-mirror.md`
