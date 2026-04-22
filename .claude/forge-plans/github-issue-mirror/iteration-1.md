@@ -255,7 +255,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "^plan_storage:\|^issue_number:\|^issue_url:\|^area_labels:\|^mirror_sync_state:\|^overlap_report:" skills/forge/references/plan-schema.md` returns 6 matches.
 - **Manual validation**: Re-read the frontmatter YAML block — confirm it parses as valid YAML mentally (no indentation drift, no missing colons).
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -263,7 +263,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:35:45Z, finished=2026-04-22T08:36:30Z, actual_seconds=45
-    - requirements: started=null, finished=null, actual_seconds=null
+    - requirements: started=2026-04-22T08:52:00Z, finished=2026-04-22T08:53:00Z, actual_seconds=60
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=180s · actual=null · ratio=null
@@ -271,6 +271,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **organise:** §5 stays at position 5 — schema is the upstream contract for §6 (issue-mirror.md), §9 (planning issue wiring), §11/12/13 (refinement + execution mirror wiring), §14 (iteration carry-forward), and §16 (Summary block). Positioning before §6 is load-bearing. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Every mirror-wiring section (§9, §11, §12, §14) relies on the new frontmatter keys being specced. Dropping §5 means dangling references in downstream reference files. Not optional. (actual=12s, est=15s)
 > **fact-check:** Read plan-schema.md:70–79 — confirmed: line 74 is `created_at`, line 75 is `last_updated`, line 76 is the closing `---` of the frontmatter YAML block, line 77 closes the fenced schema example, line 79 begins `### Status values`. §5's claim that new keys insert "before line 76" is correct. No drift. (actual=45s, est=120s)
+> **requirements:** §5 has 3 concrete requirements: (a) 6 new frontmatter keys (`plan_storage`, `issue_number`, `issue_url`, `area_labels`, `mirror_sync_state`, `overlap_report`) inserted before closing `---`; (b) pointer paragraph below frontmatter explaining these fields are mirror-only + pointing to issue-mirror.md; (c) Status values table unchanged (no new statuses for mirror failures). Files (plan-schema.md only) covers target. Verification rung = **shell** (grep `^(plan_storage|issue_number|issue_url|area_labels|mirror_sync_state|overlap_report):`) — returns 6 matches, directly exercises (a). (b)/(c) covered by manual validation. No new requirements. (actual=60s, est=90s)
 
 ### 6. Create issue-mirror.md (config + body layout) — 5 min — 🔲
 - **Files**: `skills/forge/references/issue-mirror.md`
