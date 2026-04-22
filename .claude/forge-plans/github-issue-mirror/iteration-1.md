@@ -178,7 +178,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a` — doc-only.
 - **Tags**: refactor
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:11:30Z, finished=2026-04-22T09:13:00Z, actual_seconds=90
   - refinement:
@@ -199,6 +199,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §2 stays mandatory — no priority delta post-review. Path migration remains load-bearing for every downstream section's Files claims. (actual=6s, est=6s)
 > **implementation:** Replaced `.claude/forge-plans/` with `.forge/plans/` across all 8 Files via `replace_all`: SKILL.md (+ one untrailing-slash variant in `/forge list` pseudocode line :133 fixed separately), intake.md, planning.md, refinement.md, execution.md, iteration.md, plan-schema.md, README.md. Requirements walkthrough: ✓ (a) zero `.claude/forge-plans` matches remain in `skills/` + `README.md` (verified by grep, 0 occurrences); ✓ (b) all new paths syntactically consistent (`.forge/plans/<slug>/iteration-N.md`); ✓ (c) SKILL.md `/forge list` scan pseudocode has the path updated — broader pseudocode simplification (dropping worktree-embedded glob + dedupe pruning) deferred to §4's scope; ✓ (d) SKILL.md "Plan file location" section's path references also updated; ✓ (e) `.claude/worktrees/<slug>/` references untouched. Verification: `grep -rn "\.claude/forge-plans" skills/ README.md` returns 0 matches ✓.
 > **timing:** started=2026-04-22T09:11:30Z, finished=2026-04-22T09:13:00Z, actual=90s. Est was 180s → ratio 0.50.
+> **refined:** Re-grep'd `.claude/forge-plans` across all 8 migrated files — confirmed zero matches. No polish needed — mechanical substitution verified clean. No fix applied.
 
 ### 3. Rewrite intake.md for root-plan layout — 4 min — 🔲
 - **Files**: `skills/forge/references/intake.md`
