@@ -305,14 +305,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -cE "^## (Sync cadence|Retry queue|Failure modes|PR body snippet)$" skills/forge/references/issue-mirror.md` returns `4`.
 - **Manual validation**: Walk through the retry queue example mentally — confirm a stuck entry after 5 attempts is recoverable (user edits `.failed` file manually, re-queues).
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:37:15Z, finished=2026-04-22T08:38:00Z, actual_seconds=45
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -321,6 +321,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §7 stays at position 7 — completes issue-mirror.md after §6 lays the config + body-layout foundation. Retry queue + failure modes + PR snippet belong together (all "what happens when things go sideways"). Depends on §6 having been drafted. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Retry queue is load-bearing — without it, a transient `gh` failure during refinement leaves the mirror stuck and the user unaware. PR snippet is the only "handoff to GitHub PR" surface; also mandatory. Not optional. (actual=12s, est=15s)
+> **fact-check:** Same file as §6 (issue-mirror.md); will exist once §6 executes, §7 then appends to it. No existing references to verify. JSONL format for pending-sync queue is standard (one JSON object per line); no prior forge conventions to collide with. No drift. (actual=45s, est=120s)
 
 ### 8. Create cross-plan-discovery.md — 4 min — 🔲
 - **Files**: `skills/forge/references/cross-plan-discovery.md`
