@@ -380,7 +380,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "^(6\.5|6\.75|6\.8)\." skills/forge/references/planning.md` returns 3 matches, each describing one of the new steps above.
 - **Manual validation**: `n/a` — doc change, dogfood on next run.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -388,7 +388,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:38:45Z, finished=2026-04-22T08:39:30Z, actual_seconds=45
-    - requirements: started=null, finished=null, actual_seconds=null
+    - requirements: started=2026-04-22T08:56:15Z, finished=2026-04-22T08:57:15Z, actual_seconds=60
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
@@ -397,6 +397,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **organise:** §9 stays at position 9 — planning.md wiring comes after the mirror reference files (§5, §6, §7) settle. Split from §10 because issue creation + area-label derivation (§9) is a distinct concern from overlap discovery (§10); one sets up identity, the other queries other plans. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. This is the moment the issue is created + tracked in frontmatter — if skipped, no other sync point (refinement, execution, iteration) has an issue to write to. Not optional. (actual=12s, est=15s)
 > **fact-check:** Read planning.md step structure — confirmed: 9 numbered steps (step 1 spawn agents :13 → step 9 stop :110). Inserting new sub-steps 6.5/6.75/6.8 between step 6 (self-check, :63) and step 7 (compute estimate, :74) is structurally coherent. `gh issue create --label` flag confirmed via gh-cli standard invocation. No drift. (actual=45s, est=120s)
+> **requirements:** §9 has 6 concrete requirements: (a) new step 6.5 — area label derivation per issue-mirror.md spec; (b) new step 6.75 — issue creation when `plan_storage: github-issue`; (c) new step 6.8 — first body sync + first comment; (d) all new steps no-op when `plan_storage: none` (frontmatter gate); (e) gh failure handling — warn + queue + continue; (f) current step 8 commit message format unchanged. Files (planning.md only) covers. Verification rung = **shell** (`grep -nE "^(6\.5|6\.75|6\.8)\."`) returns 3 — exercises (a)/(b)/(c) step presence. (d)/(e) covered by manual validation on dogfood runs. (f) is a preservation constraint — verified by `grep` absence of edits to step 8. No new requirements. (actual=60s, est=90s)
 
 ### 10. Wire cross-plan discovery into planning.md — 4 min — 🔲
 - **Files**: `skills/forge/references/planning.md`
