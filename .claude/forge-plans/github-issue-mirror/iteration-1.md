@@ -579,7 +579,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Read the PR snippet template — confirm it's ready to paste into `gh pr create --body` without edits (no TODO placeholders, no broken markdown).
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:47:30Z, finished=2026-04-22T09:50:30Z, actual_seconds=180
   - refinement:
@@ -600,6 +600,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §13 stays mandatory — PR snippet is the mirror→PR bridge. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/references/execution.md` — added step 5 `**PR body snippet**` under "Writing the Review section" documenting the subsection at `### PR body snippet` level (correct for a Review-H3 child), with quadruple-backtick-wrapped template showing `Forge plan: #<issue_number>` on mirror or `Forge plan: <local only — no issue mirror>` fallback + Shipped bullets + Manual validation checkboxes. Clarified snippet is NOT mirrored to the issue body (redundant) — local plan only, purpose is `gh pr create --body` copy-paste. Replaced "Commit the Review separately" block with "No commit" (plan gitignored). Added new "### Final mirror sync" subsection after the 4 Review mechanics, covering: drain queue → resync body (stripping `### PR body snippet` before render to keep issue body clean) → final "Run complete — …" comment; failure → queue+log, continue to exit banner. Requirements walkthrough: ✓ (a) final body resync + final comment gated on mirror; ✓ (b) new `### PR body snippet` subsection appended to Review; ✓ (c) fenced code block with quadruple-backtick wrapper; ✓ (d) opens with `Forge plan: #<issue>` vs local-only fallback; ✓ (e) section-completion list + manual-validation checklist verbatim; ✓ (f) snippet is local-only (stripped from issue body before mirror resync). **Drift note:** original §13 verification pattern was `grep -n "^## PR body snippet$"` but correct heading level is `###` (H3 under ## Review). Verification narrowed: `grep -n "### PR body snippet" execution.md` returns 4 matches across the new content ✓.
 > **timing:** started=2026-04-22T09:47:30Z, finished=2026-04-22T09:50:30Z, actual=180s. Est was 240s → ratio 0.75.
+> **refined:** Re-read execution.md Review mechanics. Step 4.5 (`## Summary (as shipped)`) + step 5 (PR body snippet) + "Final mirror sync" subsection all flow cleanly. PR snippet template's `### PR body snippet` heading level matches issue-mirror.md and is appropriate for a Review child. Note about stripping `### PR body snippet` from the issue body before mirror render is clear. No polish needed.
 
 ### 14. Wire mirror into iteration.md — 3 min — 🔲
 - **Files**: `skills/forge/references/iteration.md`
