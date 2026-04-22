@@ -582,14 +582,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "^## Summary" skills/forge/references/plan-schema.md` returns ≥1 match in the body template section; `grep -nE "^5\.5\.\s|## Summary" skills/forge/references/planning.md` returns ≥2 matches (step 5.5 + self-check addition).
 - **Manual validation**: Re-read the schema's body template + planning.md step order — confirm Summary is positioned correctly (top of body, before Context) and step 5.5 fires after sections are known.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:46:00Z, finished=2026-04-22T08:46:45Z, actual_seconds=45
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -598,6 +598,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §16 stays at position 16 — Summary block feature depends on §5 (schema) only; no dep on §6–§15's mirror work. Considered moving adjacent to §5 to cluster schema edits, but kept here to avoid renumbering every downstream section. Position is load-bearing only for §17, which follows directly. The "clustering loss" is absorbed by a forward-reference note in §6's body layout. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. User-added scope at the awaiting_review gate (explicit: "add a summarise step that adds a summary, notable things at the top of each plan"). Dropping it reverses a direct user request. Not optional. (actual=12s, est=15s)
+> **fact-check:** Read plan-schema.md body template (:95+) — confirmed: template opens with `# <Title>` then `## Context` then `## Research notes` then `## Sections`. §16's `## Summary` block inserts cleanly between the title and `## Context`. Planning.md step structure also confirmed (via §9 fact-check): new step 5.5 inserts between section decomposition (step 5, line 61) and self-check (step 6, line 63). No drift. (actual=45s, est=120s)
 
 ### 17. Wire Summary into refinement + Review-time refresh — 4 min — 🔲
 - **Files**: `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`
