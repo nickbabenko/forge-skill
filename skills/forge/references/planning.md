@@ -90,6 +90,20 @@ Phase 1 runs inside the worktree Phase 0 created (`.claude/worktrees/<slug>/`, o
    ```
    Update `mirror_sync_state.last_comment_sync_at` to now. Body was already synced during issue creation (6.75's `--body` argument); no separate body-edit call needed at this step. If the comment post fails, queue to pending-sync.jsonl and continue — don't halt.
 
+6.9. **Cross-plan discovery** (gated on `plan_storage: github-issue`). Run the discovery algorithm per `references/cross-plan-discovery.md`:
+   ```
+   gh issue list --label forge --state open --json number,title,body,labels,assignees,author --limit 100
+   ```
+   For each candidate issue, parse its state comment + Files list + area labels, compute file-overlap (minus `ignore_overlap_paths`) and area-overlap, classify as Conflict / Adjacent / Ignore.
+
+   Write the rendered report as a `## Overlap report` section in the plan body (positioned after `## Sections` — the Review section, if any, comes later). Set the `overlap_report` frontmatter summary: `"clean"` | `"<N> conflicts, <M> adjacencies"` | `"<N> conflicts"` | `"<M> adjacencies"`.
+
+   Post the same report as a **second comment** on the new forge issue (the first was the "awaiting review" comment from step 6.8). Subscribers of other forge issues get the notification. Use the retry queue on failure.
+
+   On gh failure (query or comment post): stub the body report with `Overlap check unavailable: <error>. Proceed at your own risk — manually check with \`gh issue list --label forge --state open\`.` and set `overlap_report: null`. Don't block — the awaiting_review gate must still surface.
+
+   No-op when `plan_storage: none` — skip the whole step, no `## Overlap report` body section added.
+
 7. **Compute time estimate** (see `estimation.md`). Write to frontmatter:
    ```yaml
    estimated_minutes:

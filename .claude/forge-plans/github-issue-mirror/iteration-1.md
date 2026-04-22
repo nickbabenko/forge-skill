@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 9
+sections_complete: 10
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:38:30Z
+last_updated: 2026-04-22T09:40:30Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -459,9 +459,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Walk through the step order in planning.md end-to-end: self-check → area labels → issue create → first comment → overlap discovery → Phase 1 commit + status flip. Order should be stable and sensible.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:39:00Z, finished=2026-04-22T09:40:30Z, actual_seconds=90
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
@@ -469,7 +469,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:57:15Z, finished=2026-04-22T08:58:15Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
-- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Est vs actual**: exec est=240s · actual=90s · ratio=0.38
 - **Depends on**: §8, §9
 
 > **organise:** §10 stays at position 10 — overlap discovery is the second planning.md hook, after §9 has established the issue identity. Chunk 1 (§1–§10) closes here; remaining §11–§17 are refinement/execution/iteration wiring + Summary + README. No reorder. (actual=12s, est=15s)
@@ -478,6 +478,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §10 has 6 concrete requirements: (a) new step 6.9 — cross-plan discovery per cross-plan-discovery.md spec; (b) step writes `## Overlap report` body section with Conflict/Adjacent subsections (or no-overlap single-line); (c) sets `overlap_report` frontmatter to terse summary; (d) when mirror is on, step also posts report as issue comment (routes through retry queue on failure); (e) no-op when `plan_storage: none`; (f) runs BEFORE awaiting_review commit. Files (planning.md only) covers. Verification rung = **shell** (`grep -nE "^6\.9\.\s"` + `grep -n "## Overlap report"`) returns both — exercises (a) + (b) directly. (c)/(d)/(e)/(f) via manual validation. No new requirements. (actual=60s, est=90s)
 > **re-organise:** §10 stays at position 10 — second planning.md wiring (overlap), closes chunk 1. No post-review structural changes. (actual=6s, est=6s)
 > **re-prioritise:** §10 stays mandatory — coordination-layer payoff. (actual=6s, est=6s)
+> **implementation:** Edited `skills/forge/references/planning.md` — inserted step 6.9 (cross-plan discovery) between step 6.8 (first comment) and step 7 (compute estimate). Step documents: the exact `gh issue list` query, reference to cross-plan-discovery.md algorithm, body+comment write pattern (rendered report as `## Overlap report` section in plan body + second comment on new issue), frontmatter `overlap_report` summary rules, failure handling (stub body + `overlap_report: null` on error), and `plan_storage: none` no-op. Requirements walkthrough: ✓ (a) step 6.9 added per spec; ✓ (b) writes `## Overlap report` body section; ✓ (c) sets `overlap_report` frontmatter to terse summary (4 forms documented); ✓ (d) posts report as issue comment when mirror on, routes through retry queue on failure; ✓ (e) no-op when `plan_storage: none`; ✓ (f) runs before step 7 (estimate) and step 8 (status flip) — i.e. before awaiting_review. Verification: `grep "^6\.9\.\s"` returns line 93 ✓ + `grep "## Overlap report"` returns line 99 (the body-section reference in the step) ✓.
+> **timing:** started=2026-04-22T09:39:00Z, finished=2026-04-22T09:40:30Z, actual=90s. Est was 240s → ratio 0.38.
 
 ### 11. Wire mirror sync into refinement.md — 4 min — 🔲
 - **Files**: `skills/forge/references/refinement.md`
