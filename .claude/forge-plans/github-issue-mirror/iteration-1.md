@@ -35,23 +35,23 @@ worktree_enabled: true
 worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
-total_sections: 15
+total_sections: 17
 sections_complete: 0
 estimated_minutes:
-  planning: 15
-  refinement: 58
-  execution: 45
-  manual_validation: 8
-  total: 126
+  planning: 17
+  refinement: 65
+  execution: 51
+  manual_validation: 9
+  total: 142
 actuals:
-  planning_minutes: 15
+  planning_minutes: 17
   refinement_minutes: null
   execution_minutes: null
   manual_validation_minutes: null
 phase_timings:
   planning:
     started_at: 2026-04-22T07:51:04Z
-    finished_at: 2026-04-22T08:05:40Z
+    finished_at: 2026-04-22T08:09:50Z
   refinement:
     started_at: null
     finished_at: null
@@ -59,16 +59,34 @@ phase_timings:
     started_at: null
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T08:05:40Z
+last_updated: 2026-04-22T08:09:50Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
     total: 126
     delta: null
     reason: initial — 15 sections (0 ui), 1 refine pass, complexity high
+  - phase: planning.amendment
+    at: 2026-04-22T08:09:50Z
+    total: 142
+    delta: +16
+    reason: added §16 + §17 for per-plan Summary block (schema + planning + refinement sweeps + Review-time as-shipped refresh)
 ---
 
 # GitHub issue mirror + .forge/ state directory
+
+## Summary
+
+Two bundled changes to forge: move plan state out of `.claude/forge-plans/` to a new always-gitignored root `.forge/` (avoiding Claude Code "modify settings" permission prompts); add optional GitHub-issue mirroring gated by `.forge/config.json` with body-as-state + comments-as-history semantics, area-label inference, and cross-plan overlap detection for multi-user coordination. A new per-plan Summary block (this one) is added as part of the same change so human readers get the outcome without scrolling.
+
+**Outcome**: After merge, forge plans live at root `.forge/plans/<slug>/iteration-N.md` (never committed), worktrees stay at `.claude/worktrees/<slug>/` (code only), an optional `.forge/config.json` toggles GitHub issue mirroring with file+area overlap reports at the review gate, and every plan carries a Summary block at the top.
+
+**Notable**:
+- No migration: single-user repo today, so old `.claude/forge-plans/` paths get dropped rather than aliased. This plan's own file stays at the old path as a historical artifact (intentional).
+- `commit_plan_file` dropped from the config — `.forge/` is always-gitignored by design; plans are never committed to feature branches. Simplifies the schema.
+- Worktrees don't move (stay at `.claude/worktrees/<slug>/` to honour Claude Code's worktree management). Only `.forge/` is new.
+- Summary block is refreshed at Review as `## Summary (as shipped)` below the original — preserving planned-intent vs actual-outcome side-by-side rather than overwriting.
+- Cross-plan discovery depends on all teammates using forge consistently; patchy adoption = noisy overlap reports. Live with it; surface rather than block.
 
 ## Context
 
@@ -485,3 +503,59 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=180s · actual=null · ratio=null
 - **Depends on**: §2, §6, §7, §8
+
+### 16. Add `## Summary` block to plan schema + planning — 4 min — 🔲
+- **Files**: `skills/forge/references/plan-schema.md`, `skills/forge/references/planning.md`
+- **Description**: Add a top-of-plan `## Summary` block to the schema's body template (positioned after the title, before `## Context`) and teach planning.md to generate it at the end of Phase 1. Block shape: 1–2 sentence summary, `**Outcome**:` one-liner, `**Notable**:` 3–5 bullets flagging surprising decisions, scope carve-outs, tradeoffs, or risks. The Summary's purpose is reader-onboarding — someone opening the plan cold should grasp what will ship in 30 seconds without reading Sections. Planning.md gets a new step 5.5 (after section decomposition, before self-check) that generates the Summary; the self-check in step 6 is extended to validate Summary presence + the three sub-elements.
+- **Requirements**:
+  - `plan-schema.md` body template gains a `## Summary` block immediately after the `# <Title>` line, before `## Context`
+  - Summary template documents the three sub-elements: opening paragraph (1–2 sentences), `**Outcome**:` one-liner, `**Notable**:` bulleted list (3–5 items)
+  - `plan-schema.md` adds a brief paragraph below the template explaining Summary is the *reader onboarding* view — complementary to Context (*why*) and Sections (*what in detail*)
+  - `planning.md` step 5.5 (new) added between section decomposition (current step 3–5) and self-check (current step 6): "Generate Summary — write a `## Summary` block per `plan-schema.md` contract"
+  - `planning.md` step 6 (self-check) extended with a new bullet: "`## Summary` is present with 1–2 sentences, `**Outcome**:` line, and 3–5 `**Notable**:` bullets"
+  - Documentation note: Summary is generated once initially; refinement can update it (covered in §17); execution's Review appends `## Summary (as shipped)` below — covered in §17
+- **Verification**: `grep -n "^## Summary" skills/forge/references/plan-schema.md` returns ≥1 match in the body template section; `grep -nE "^5\.5\.\s|## Summary" skills/forge/references/planning.md` returns ≥2 matches (step 5.5 + self-check addition).
+- **Manual validation**: Re-read the schema's body template + planning.md step order — confirm Summary is positioned correctly (top of body, before Context) and step 5.5 fires after sections are known.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Depends on**: §5
+
+### 17. Wire Summary into refinement + Review-time refresh — 4 min — 🔲
+- **Files**: `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`
+- **Description**: Extend refinement so the `## Summary` block is swept by fact-check and requirements passes (treated as a virtual "section 0") — the Summary's claims must stay accurate as the plan evolves. Organise/prioritise/critique/re-organise/re-prioritise do **not** apply (Summary isn't a section with ordering/priority/UI). If fact-check or requirements find Summary drift, update it in place with a `> **summary-refresh:** …` evidence blockquote (follows the same evidence contract as section-level passes). At execution Review, append a new `## Summary (as shipped)` block below the original — same shape, but describing what actually shipped (commits, outcomes, surprises) rather than what was planned. Keeps intent + reality side-by-side.
+- **Requirements**:
+  - `refinement.md` updated: fact-check pass explicitly includes the Summary block in its sweep (one additional fact-check "work item" per plan; counts toward the per-section iteration budget — treat as a micro-section)
+  - `refinement.md` requirements pass likewise sweeps Summary (verify `**Outcome**` still matches Sections' collective outcome; verify `**Notable**` bullets still hold)
+  - Organise, prioritise, critique, re-organise, re-prioritise explicitly documented as **not applicable** to Summary (don't auto-tick — just note "Summary excluded from this pass type" in the pass docs)
+  - If Summary drift is found, inline update lands with a `> **summary-refresh:** <what changed and why>` blockquote just below the Summary block
+  - `execution.md` Review: after the existing Review block (estimate vs actual, drift, cadence, changes shipped, manual validation), append a new `## Summary (as shipped)` section positioned directly below the original `## Summary` (not at the bottom of the file)
+  - "As shipped" shape mirrors original: 1–2 sentence summary of what actually shipped + `**Outcome**:` referencing the actual commit range / issue number / final state + `**Notable**:` 3–5 bullets flagging surprises that emerged during execution
+  - Never overwrite the original Summary — the planned-intent snapshot is preserved as historical record
+  - Estimation note in refinement.md: the Summary sweep adds one small work unit per fact-check + requirements pass (~30–45s each); surface in estimation.md only if the refined numbers end up materially different
+- **Verification**: `grep -nE "summary-refresh|## Summary \(as shipped\)|Summary.*(fact-check|requirements)" skills/forge/references/refinement.md` returns ≥2 matches; `grep -n "## Summary (as shipped)" skills/forge/references/execution.md` returns a match in the Review spec.
+- **Manual validation**: Read through refinement.md's description of the fact-check + requirements sweep — confirm it's clear that Summary is a sweep target but not a section. Read execution.md's Review spec — confirm the "as shipped" block lands below the original, not at the end.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Depends on**: §16
