@@ -145,7 +145,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **fact-check:** Read `skills/forge/references/intake.md` (130 lines, confirmed). Current structure has 10 numbered steps (step 1 slug → step 10 hand-off). §1 plan to insert a new "step 0" before step 1 is structurally coherent — no renumbering of existing steps needed since "0" prefixes cleanly. §1 cites no source-file line numbers to verify (pure structural insertion). File exists; no drift. Requirements verify via grep for literal strings in intake.md after edit — verification command holds. (actual=60s, est=120s)
 
 ### 2. Path migration: `.claude/forge-plans/` → `.forge/plans/` — 3 min — 🔲
-- **Files**: `skills/forge/SKILL.md`, `skills/forge/references/intake.md`, `skills/forge/references/planning.md`, `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`, `skills/forge/references/iteration.md`, `skills/forge/references/plan-schema.md`, `skills/forge/references/estimation.md`, `README.md`
+- **Files**: `skills/forge/SKILL.md`, `skills/forge/references/intake.md`, `skills/forge/references/planning.md`, `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`, `skills/forge/references/iteration.md`, `skills/forge/references/plan-schema.md`, `README.md`
 - **Description**: Mechanical grep-replace across all skill reference files and README. Every reference to `.claude/forge-plans/` becomes `.forge/plans/`. Also update the `/forge list` scan globs in SKILL.md to reflect the single-path layout (no more worktree-embedded plan dirs).
 - **Requirements**:
   - `grep -rn "\.claude/forge-plans" skills/ README.md` returns zero matches after this section ships
@@ -156,14 +156,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -rn "\.claude/forge-plans" /Users/nickbabenko/Developer/forge-skill/.claude/worktrees/github-issue-mirror/skills/ /Users/nickbabenko/Developer/forge-skill/.claude/worktrees/github-issue-mirror/README.md` returns empty (the current plan file in `.claude/forge-plans/github-issue-mirror/` is exempt as a historical run artifact — scan scope intentionally excludes the plan dir).
 - **Manual validation**: `n/a` — doc-only.
 - **Tags**: refactor
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:33:15Z, finished=2026-04-22T08:34:15Z, actual_seconds=60
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -172,6 +172,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §2 stays at position 2 — path grep-replace across reference files depends on §1 having created `.forge/` and updated the root `.gitignore`. Every downstream doc edit assumes the new path. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Every other section's Files lists and verification greps reference the new path; skipping leaves the codebase in an inconsistent half-migrated state. Not optional. (actual=12s, est=15s)
+> **fact-check:** Grep for `.claude/forge-plans` across all 9 Files in §2 — confirmed occurrences in every file: SKILL.md:13, intake.md:5, planning.md:2, refinement.md:2, execution.md:3, iteration.md:4, plan-schema.md:1, estimation.md:0 (!), README.md:7. Total 37 hits across 8 files. **Drift found:** `estimation.md` has 0 occurrences — can be dropped from §2's Files list. Updating inline. No line numbers cited; grep-replace section. (actual=60s, est=120s)
 
 ### 3. Rewrite intake.md for root-plan layout — 4 min — 🔲
 - **Files**: `skills/forge/references/intake.md`
