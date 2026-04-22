@@ -444,7 +444,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "(post comment|resync body|mirror sync|plan_storage)" skills/forge/references/refinement.md` returns ≥5 matches reflecting the three new hook sites.
 - **Manual validation**: `n/a` — dogfood on next run.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -452,7 +452,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:40:15Z, finished=2026-04-22T08:41:45Z, actual_seconds=90
-    - requirements: started=null, finished=null, actual_seconds=null
+    - requirements: started=2026-04-22T08:58:15Z, finished=2026-04-22T08:59:30Z, actual_seconds=75
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
@@ -461,6 +461,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **organise:** §11 stays at position 11 — first of the phase-wiring sections (§11 refinement, §12/§13 execution, §14 iteration), sits after all reference foundation (§6, §7) and schema (§5). Natural phase-ordering: refinement → execution → iteration, matching forge's own lifecycle. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Without this, the mirror is silent during refinement — no per-pass comments, no body resync as plan evolves. Pass boundaries are the load-bearing sync points for mid-run progress visibility. Not optional. (actual=12s, est=15s)
 > **fact-check:** Read refinement.md around all 3 cited line ranges. Confirmed: line 114 is `git add .claude/forge-plans/<slug>/ && git commit -m "forge: refine <slug> [organise+prioritise]..."` (whole-plan-pre commit); line 125 is the re-organise+re-prioritise commit message; line 157 is the per-section pass commit, line 162 is the exit. **Drift found:** my plan's "refinement.md:163 region" for Hook 2 is slightly off — line 163 is the blank before `### Refinement completion`; the actual hook point is line 158 (post-commit, pre-exit). Updated Hook 2 region inline to "155–162". Similarly sharpened Hook 1 → "112–115" and Hook 3 → ":125 message area". No other drift. (actual=90s, est=120s)
+> **requirements:** §11 has 6 concrete requirements: (a) Hook 1 after whole-plan-pre's commit — body resync + pass-summary comment; (b) Hook 2 at per-section refine-step completion — comment posted when last box ticks for that pass; (c) Hook 3 after whole-plan-post's commit — body resync + pass-summary comment; (d) hooks drain `pending-sync.jsonl` before attempting fresh sync; (e) total comment budget ≤5 refinement-phase comments for typical run; (f) all hooks gated on `plan_storage == "github-issue"`. Files (refinement.md only) covers. Verification rung = **shell** (`grep -nE "(post comment|resync body|mirror sync|plan_storage)"` returns ≥5 matches) — exercises hook site presence. (d)/(e)/(f) via manual validation on dogfood. No new requirements. (actual=75s, est=90s)
 
 ### 12. Wire mirror sync into execution.md (per-section) — 4 min — 🔲
 - **Files**: `skills/forge/references/execution.md`
