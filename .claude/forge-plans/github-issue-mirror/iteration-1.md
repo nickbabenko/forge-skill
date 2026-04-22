@@ -286,7 +286,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Re-read the frontmatter YAML block — confirm it parses as valid YAML mentally (no indentation drift, no missing colons).
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:21:00Z, finished=2026-04-22T09:22:00Z, actual_seconds=60
   - refinement:
@@ -306,6 +306,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §5 stays mandatory — schema is the contract every mirror-wiring section depends on. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/references/plan-schema.md` — added 6 new frontmatter keys (`plan_storage`, `issue_number`, `issue_url`, `area_labels`, `mirror_sync_state`, `overlap_report`) in a grouped block after `last_updated` with a comment header explaining they're optional mirror fields. Added a pointer paragraph after the code fence explaining Absence = `plan_storage: none` and referencing `issue-mirror.md` + `cross-plan-discovery.md`. Status values table untouched (no new statuses for mirror failures). Requirements walkthrough: ✓ (a) 6 keys present; ✓ (b) pointer paragraph with refs; ✓ (c) Status values table unchanged. Verification: `grep -cE "^(plan_storage|issue_number|issue_url|area_labels|mirror_sync_state|overlap_report):"` returns 6 ✓.
 > **timing:** started=2026-04-22T09:21:00Z, finished=2026-04-22T09:22:00Z, actual=60s. Est was 180s → ratio 0.33.
+> **refined:** **Polish applied.** plan-schema.md Body template was missing the `## Overlap report` section even though frontmatter `overlap_report` was documented. Added `## Overlap report` to the Body template (positioned after `## Sections`, matching local-plan chronological order — see §10 for the step that writes it) with a note explaining it's present only when mirror enabled + cross-plan discovery ran, and that the issue mirror reorders it above Sections for reader flow (pointer to `issue-mirror.md` Body layout). Cross-reference now fully closed: frontmatter field ↔ body section ↔ cross-plan-discovery.md algorithm ↔ issue-mirror.md body layout. Fix applied.
 
 ### 6. Create issue-mirror.md (config + body layout) — 5 min — 🔲
 - **Files**: `skills/forge/references/issue-mirror.md`

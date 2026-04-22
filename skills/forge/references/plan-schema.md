@@ -129,6 +129,12 @@ The six mirror fields (`plan_storage`, `issue_number`, `issue_url`, `area_labels
 ## Sections
 
 ### 1. <Section title> — <est> min — 🔲
+
+<!-- section bodies here -->
+
+## Overlap report
+
+_Present only when `plan_storage: github-issue` and cross-plan discovery ran at end of Phase 1 (see `references/cross-plan-discovery.md`). Subsections: `### Conflicts (shared files)` + `### Adjacent work (shared areas)`, or a single-line "No open forge plans overlap with this one." when clean. Position is after Sections in the local plan (chronological — written by planning.md step 6.9). The issue mirror reorders this above Sections for reader flow — see `references/issue-mirror.md` Body layout._
 - **Files**: `path/to/a.ts`, `path/to/b.tsx`
 - **Description**: <One paragraph: what changes, what the outcome looks like.>
 - **Requirements**:
