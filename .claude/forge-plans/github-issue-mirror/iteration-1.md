@@ -276,14 +276,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `test -f skills/forge/references/issue-mirror.md && grep -cE "^## (Config|Issue creation|Body layout)$" skills/forge/references/issue-mirror.md` returns `3`.
 - **Manual validation**: Read the file end-to-end — confirm someone implementing the mirror could produce a valid issue from this doc alone without consulting planning.md.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:36:30Z, finished=2026-04-22T08:37:15Z, actual_seconds=45
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -292,6 +292,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §6 stays at position 6 — part 1 of issue-mirror.md (config + issue creation + body layout) is upstream of every mirror-wiring section. Body layout will forward-reference the Summary block added by §16 with a `(Summary added by iter 1 §16 — position at top of body)` note. Split into §6/§7 because ~5min per section ceiling would break a unified file. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Without this file, every mirror-wiring section (§9–§14) has no reference to point at. Core feature ref; not optional. (actual=12s, est=15s)
+> **fact-check:** Glob for `skills/forge/references/issue-mirror.md` — **[new]**, confirmed absent. §6 creates this file. No existing code to verify against; fact-check for creation-sections is file-absence + named-sibling-file sanity. §5 (plan-schema.md) extension is ahead in dep chain; `gh issue create` is a standard CLI invocation (confirmed available via usage in intake.md:43). No drift. (actual=45s, est=120s)
 
 ### 7. Extend issue-mirror.md with sync cadence + retry queue + PR snippet — 5 min — 🔲
 - **Files**: `skills/forge/references/issue-mirror.md`
