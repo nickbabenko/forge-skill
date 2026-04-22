@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 2
+sections_complete: 3
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:13:00Z
+last_updated: 2026-04-22T09:16:45Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -213,9 +213,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Read through the rewritten Phase 0 steps end-to-end; confirm the flow is: slug → iteration detection → signals → complexity → base branch → worktree → **plan write at root** → hand-off. No phantom commit step.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:13:15Z, finished=2026-04-22T09:16:45Z, actual_seconds=210
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
@@ -223,7 +223,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:50:00Z, finished=2026-04-22T08:51:00Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
-- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Est vs actual**: exec est=240s · actual=210s · ratio=0.88
 - **Depends on**: §1, §2
 
 > **organise:** §3 stays at position 3 — intake.md rewrite comes after init (§1) + path migration (§2) lands. §3's main surgery (drop the skeleton commit, write plan at root) is distinct from §2's grep-replace, so it's its own section rather than folded into §2. No reorder. (actual=12s, est=15s)
@@ -232,6 +232,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §3 has 6 concrete requirements: (a) step 7 rewritten to write at root `.forge/plans/<slug>/`; (b) step 9 (current skeleton commit) removed; (c) step 2 scan updated to single root path; (d) step 6 worktree creation preserved; (e) new "Where this runs" doc note clarifies cwd split; (f) "Don't" section dropped worktree-anchor note + added "Don't commit the plan file". Files (intake.md only) covers the single target. Verification rung = **shell** (grep for `mkdir -p .forge/plans` presence + `git add .claude/forge-plans|git add .forge/plans` absence) — exercises (a) + (b). (c)/(d)/(e)/(f) covered by manual validation (re-read end-to-end). No new requirements. (actual=60s, est=90s)
 > **re-organise:** §3 stays at position 3 — intake.md rewrite. No post-review structural changes. Dep flow intact (§3 after §1+§2, before §4). (actual=6s, est=6s)
 > **re-prioritise:** §3 stays mandatory — intake is Phase 0 entry; no post-review priority delta. (actual=6s, est=6s)
+> **implementation:** Edited `skills/forge/references/intake.md` — (a) Goal rewritten to describe cwd split (plan at root, worktree for code); added explicit "Cwd split, important" paragraph; (b) Step 2 scan path collapsed to single root path `.forge/plans/<slug>/` (dropped worktree-embedded scan); (c) Step 6 preserved — same worktree command, updated doc to clarify worktree is code-only; (d) Step 7 rewritten — mkdir at root not inside worktree; (e) Step 9 (skeleton commit) removed entirely; (f) former Step 10 renumbered to 9; Output section updated (plan lives at single root location); "Don't" section gained "Don't commit the plan file" entry, dropped the stale worktree-anchor note. Requirements walkthrough: ✓ all 6 requirements satisfied. Verification: `grep mkdir -p .forge/plans` returns 2 matches (step 0 init + step 7 slug-specific) ✓; `grep "git add .claude/forge-plans|git add .forge/plans"` returns nothing — no plan-commit step remains ✓.
+> **timing:** started=2026-04-22T09:13:15Z, finished=2026-04-22T09:16:45Z, actual=210s. Est was 240s → ratio 0.88.
 
 ### 4. Update SKILL.md for new layout + cwd split — 4 min — 🔲
 - **Files**: `skills/forge/SKILL.md`

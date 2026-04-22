@@ -2,7 +2,9 @@
 
 ## Goal
 
-Turn a free-form brief into a stable identifier, a dedicated git worktree, a destination file inside that worktree, and a frontmatter skeleton. Detect signals that downstream phases will route on.
+Turn a free-form brief into a stable identifier, a dedicated git worktree for code changes, a root-level `.forge/plans/<slug>/` destination for the plan file, and a frontmatter skeleton. Detect signals that downstream phases will route on.
+
+**Cwd split, important:** plan reads/writes always run from the **root cwd** (`.forge/plans/<slug>/iteration-N.md` is at the root, not inside any worktree). Code edits + `git commit` for source files run **inside the worktree** at `.claude/worktrees/<slug>/`. Both paths are captured in frontmatter (`worktree_path`) so downstream phases switch cwd appropriately. Plans are never committed to the feature branch — `.forge/` is always-gitignored by design; GitHub issue mirroring (if enabled via `.forge/config.json`) becomes the shared artifact.
 
 ## Inputs
 
@@ -25,9 +27,9 @@ Turn a free-form brief into a stable identifier, a dedicated git worktree, a des
    - "Rename useDraftSave to useAutosaveLegacy across admin" → `rename-usedraftsave`
    - "Migrate the auth middleware off cookies" → `auth-middleware-migration`
 
-2. **Detect iteration number.** Scan for an existing plan under this slug — first in `.claude/worktrees/<slug>/.forge/plans/<slug>/` (the worktree-default case), then in `.forge/plans/<slug>/` (the `--in-place` case). If found, read the highest `iteration-N.md` and use `N+1`. Otherwise `N=1`.
+2. **Detect iteration number.** Scan for an existing plan under this slug at `.forge/plans/<slug>/` (single root location — plans no longer live inside worktrees). If found, read the highest `iteration-N.md` and use `N+1`. Otherwise `N=1`.
 
-   If a worktree already exists at `.claude/worktrees/<slug>/` for this slug but no plan is inside it, that's stale state from a prior aborted run — pause and ask the user whether to reuse or discard. Do not silently overwrite.
+   If a worktree already exists at `.claude/worktrees/<slug>/` for this slug but no plan is present at `.forge/plans/<slug>/`, that's stale state from a prior aborted run — pause and ask the user whether to reuse the worktree or discard. Do not silently overwrite.
 
 3. **Detect signals.** Quick heuristics from the brief text (don't over-engineer — these are *hints* for downstream routing, not contracts):
 
@@ -59,13 +61,13 @@ Turn a free-form brief into a stable identifier, a dedicated git worktree, a des
    ```
    git worktree add -b forge/<slug> .claude/worktrees/<slug> <base_branch>
    ```
-   This cuts branch `forge/<slug>` from `base_branch` and checks it out at `.claude/worktrees/<slug>/`. If the branch already exists (prior run), pause and ask — don't overwrite. All subsequent steps in this run happen **inside the worktree**. `cd .claude/worktrees/<slug>` or route tool calls with that as the working directory.
+   This cuts branch `forge/<slug>` from `base_branch` and checks it out at `.claude/worktrees/<slug>/`. If the branch already exists (prior run), pause and ask — don't overwrite. The worktree is **for code-change work only**; the plan file stays at the root `.forge/plans/<slug>/`. Downstream phases cd into the worktree for `git commit` of source-file changes and cd out to the root for plan reads/writes.
 
-7. **Create plan directory + write skeleton.** Inside the worktree (or at root if `--in-place`):
+7. **Create plan directory + write skeleton at ROOT.** From the root cwd (not the worktree):
    ```
    mkdir -p .forge/plans/<slug>
    ```
-   Write `.forge/plans/<slug>/iteration-<N>.md` with frontmatter only (see `plan-schema.md`). Body is empty for now — Phase 1 fills it.
+   Write `.forge/plans/<slug>/iteration-<N>.md` with frontmatter only (see `plan-schema.md`). Body is empty for now — Phase 1 fills it. Step 0's init guarantees `.forge/plans/` already exists; `mkdir -p` then just creates the slug-specific subdirectory.
 
 8. **Initial frontmatter values:**
    ```yaml
@@ -112,19 +114,12 @@ Turn a free-form brief into a stable identifier, a dedicated git worktree, a des
    last_updated: <ISO timestamp>
    ```
 
-9. **Commit the skeleton.** Still inside the worktree (or at root if `--in-place`):
-   ```
-   git add .forge/plans/<slug>/iteration-<N>.md
-   git commit -m "forge: intake <slug> iter <N>"
-   ```
-   This plants the first commit on `forge/<slug>`. From this point, every plan edit and every code change lives on the feature branch — the base branch stays untouched until the user merges.
-
-10. **Hand off to Phase 1.** Don't pause — Phase 1 starts immediately in the same invocation, from inside the worktree.
+9. **Hand off to Phase 1.** Don't pause — Phase 1 starts immediately in the same invocation. Plan reads/writes happen at root; when Phase 3 (execution) later needs to commit source-file changes, it cd's into the worktree. The plan file itself is never committed (see "Don't" below).
 
 ## Output
 
-- A skeleton plan file at `<worktree>/.forge/plans/<slug>/iteration-<N>.md` (or at the root when `--in-place`).
-- A git worktree at `.claude/worktrees/<slug>/` on branch `forge/<slug>` (skipped when `--in-place`).
+- A skeleton plan file at root `.forge/plans/<slug>/iteration-<N>.md` (single location — same under `--in-place` or default worktree mode; plans never live inside worktrees).
+- A git worktree at `.claude/worktrees/<slug>/` on branch `forge/<slug>` (skipped when `--in-place`), available for later code-change commits.
 - Slug, iteration number, worktree path, and base branch passed forward in conversation context.
 
 ## Don't
@@ -132,5 +127,5 @@ Turn a free-form brief into a stable identifier, a dedicated git worktree, a des
 - Don't ask the user to confirm the slug. Pick one; they can rename the folder if they hate it.
 - Don't research yet. Phase 1 owns research.
 - Don't estimate yet. Estimates are computed at the end of Phase 1 once sections exist.
-- Don't run the worktree creation from inside another worktree — always anchor from the root repo path.
+- Don't commit the plan file. `.forge/` is always-gitignored; plan state is local scratch, not a git artifact. (Mirror it to a GitHub issue via `.forge/config.json` if you want a shareable artifact.)
 - Don't silently overwrite an existing worktree or branch for this slug. Pause and ask — that state is either a resumable prior run or something the user is deliberately holding.
