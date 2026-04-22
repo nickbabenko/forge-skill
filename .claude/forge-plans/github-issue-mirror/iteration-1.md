@@ -27,7 +27,7 @@ brief: |
   'Forge plan: #<issue>'.
 iteration: 1
 parent_iteration: null
-status: refining
+status: refining_complete
 complexity: high
 signals: [backend]
 refine_passes_target: 1
@@ -45,7 +45,7 @@ estimated_minutes:
   total: 142
 actuals:
   planning_minutes: 17
-  refinement_minutes: null
+  refinement_minutes: 43
   execution_minutes: null
   manual_validation_minutes: null
 phase_timings:
@@ -54,12 +54,12 @@ phase_timings:
     finished_at: 2026-04-22T08:09:50Z
   refinement:
     started_at: 2026-04-22T08:22:53Z
-    finished_at: null
+    finished_at: 2026-04-22T09:10:00Z
   execution:
     started_at: null
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:05:30Z
+last_updated: 2026-04-22T09:10:00Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -86,6 +86,11 @@ estimate_history:
     total: 142
     delta: 0
     reason: all 17 sections had complete Requirements + Files + Verification coverage. No new requirements surfaced, no Files-list additions, no section splits. All verification rungs are shell/file-assertion (no test-as-verification, no halt conditions). Section count unchanged at 17.
+  - phase: refinement.re-organise+re-prioritise
+    at: 2026-04-22T09:10:00Z
+    total: 142
+    delta: 0
+    reason: no post-review changes across all 17 sections. Ordering intact (§1 infra → §2 paths → §3 intake → §4 SKILL.md → §5 schema → §6/§7 mirror refs → §8 discovery → §9/§10 planning wiring → §11 refinement → §12/§13 execution → §14 iteration → §15 README → §16/§17 Summary). All sections remain mandatory.
 ---
 
 # GitHub issue mirror + .forge/ state directory
