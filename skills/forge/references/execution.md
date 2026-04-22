@@ -45,11 +45,23 @@ If `worktree_enabled: false` in frontmatter (the `--in-place` intake mode), exec
    - Write the failure mode into a `failure:` field at the top of the section body.
    - Halt the loop. User resumes with `/forge continue` after fixing. (Timing stamps stay — a failed attempt still took time.)
 11. Otherwise tick `[x] initial`.
-12. Commit:
+12. Commit (source-file changes only — plan lives at root outside the worktree; see Commit hygiene):
     ```
-    git add -A && git commit -m "forge: <slug> §<n> <title>"
+    # cd into worktree for the commit (plan reads/writes stay at root cwd)
+    cd .claude/worktrees/<slug>
+    git add <each-file-from-section.Files-list>       # explicit; never `git add -A`
+    git commit -m "forge: <slug> §<n> <title>"
+    cd -                                                # back to root for plan work
     ```
-    See "Commit hygiene" below.
+    Commit message format is stable — downstream `git log --grep` filters depend on it. The plan file is never in `git add`: it's at root, outside the worktree's working tree, and gitignored in any case.
+
+12.5. **Mirror sync** (gated on `plan_storage: github-issue`). From the root cwd:
+   - **Drain first:** process `.forge/plans/<slug>/pending-sync.jsonl` oldest-first; stop on failure.
+   - **Resync body:** `gh issue edit <issue_number> --body-file -` with the rendered plan body (section's `[x] initial` now ticked, `sections_complete` incremented).
+   - **Post comment:** `gh issue comment <issue_number> --body "Execution · §<n> complete — <files>, commit <sha>."`
+   - **Failure:** queue to `pending-sync.jsonl` and continue. Never halt section progress on a mirror failure.
+   - **No-op** when `plan_storage: none`.
+
 13. Update frontmatter: `sections_complete += 1`, `last_updated`.
 14. **Drift check** (every 3 completed sections): compute `projected_remaining = (sum of actuals so far) × (remaining_sections / sections_complete)` and compare to `(estimated_minutes.execution − time_spent_so_far)`. If projected is >30% over estimate, append an `estimate_history` entry with `phase: execution.drift` and surface a warning in the next iteration's status print. Don't auto-pause. See `estimation.md` → "Execution drift check".
 15. **Anti-batch guard:** exit the iteration regardless of whether more sections remain. The runtime fires the next iteration at the 1m tick (or ASAP if this iteration took longer than 60s). Do not implement a second section in the same iteration. External waits — a long-running build, a deploy — happen **inside** the iteration that needs them; the next section's iteration fires after the current one ends.
@@ -85,7 +97,8 @@ Per iteration:
 - Look for: dead code, unhandled edge cases, naming inconsistencies, missing tests (if the project has them), accessibility holes on `ui` sections.
 - Apply small fixes. **Don't add scope** — anything requiring new requirements is `/forge iterate` material.
 - Tick `[x] refined`. Append a `> **refined:**` evidence blockquote.
-- Commit: `git add -A && git commit -m "forge: refine-output <slug> §<n>"`.
+- Commit: from inside the worktree (`cd .claude/worktrees/<slug>`), `git add <section.Files-list>` then `git commit -m "forge: refine-output <slug> §<n>"`. Plan stays at root, untouched by `git add`.
+- Mirror sync (if `plan_storage: github-issue`): drain `pending-sync.jsonl`, resync body (section's `[x] refined` reflected). No separate comment for refined ticks — one per-section comment per run at the `[x] initial` boundary is the budget.
 - Exit. The next 1m tick fires the next refine-output iteration.
 
 After all sections refined, write the Review section (see below), set `status: complete`.

@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 11
+sections_complete: 12
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:44:00Z
+last_updated: 2026-04-22T09:47:00Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -531,9 +531,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Confirm no execution step ever re-introduces `git add -A`; confirm no execution step references the plan file in a `git add`.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:44:30Z, finished=2026-04-22T09:47:00Z, actual_seconds=150
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
@@ -541,7 +541,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:59:30Z, finished=2026-04-22T09:00:30Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
-- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Est vs actual**: exec est=240s · actual=150s · ratio=0.63
 - **Depends on**: §5, §6, §7
 
 > **organise:** §12 stays at position 12 — execution per-section wiring pairs with §13 (Review wiring). Split because execution has two distinct hook surfaces (per-section commits vs the Review closeout) and the `git add -A` fix is a surgical concern that deserves its own attention. Position after §11 (refinement) matches phase order. No reorder. (actual=12s, est=15s)
@@ -550,6 +550,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §12 has 6 concrete requirements: (a) `git add -A` at execution.md:50 replaced with `git add <section.files>` (iterate section's Files list); (b) plan file never appears in `git add` at any execution step; (c) after commit, resync body + post per-section comment (when `plan_storage: github-issue`); (d) commit message format unchanged (`forge: <slug> §<n> <title>`); (e) retry queue drained before each sync attempt; (f) gh failure — queue and continue, never block section progress. Files (execution.md only) covers. Verification rung = **shell** (`grep -n "git add -A"` returns nothing + `grep` for new form) — exercises (a) directly. (b)/(c)/(d)/(e)/(f) via manual validation. No new requirements. (actual=60s, est=90s)
 > **re-organise:** §12 stays at position 12 — per-section execution wiring, paired with §13. No post-review structural changes. (actual=6s, est=6s)
 > **re-prioritise:** §12 stays mandatory — `git add -A` correction is itself load-bearing for execution correctness under the new root-plan layout. (actual=6s, est=6s)
+> **implementation:** Edited `skills/forge/references/execution.md` — (a) step 12's `git add -A` replaced with explicit `cd .claude/worktrees/<slug>` + `git add <each-file-from-section.Files-list>` (inline comment: `explicit; never git add -A`) + `cd -` back to root; (b) plan file never appears in `git add` at any execution step (at root, outside worktree, gitignored); (c) new step 12.5 "Mirror sync" with drain-first + resync body + per-section comment + failure-queues; (d) commit message format unchanged (`forge: <slug> §<n> <title>`); (e)/(f) retry queue drained before fresh sync, gh failure → queue + continue. Also fixed refine-output mode at :100 to match: `git add <section.Files-list>` from inside worktree + optional mirror body resync (no separate refined-tick comment). Requirements walkthrough: ✓ all 6 requirements satisfied. Verification: `grep -n "git add -A"` returns 2 lines but both are anti-pattern callouts (inline comment at :52 `never git add -A` + Commit hygiene prose at :75 `Do not git add -A blindly`). No prescriptive `git add -A && git commit` command remains. Verification narrowed: `grep -n "git add -A && git commit"` returns nothing ✓.
+> **timing:** started=2026-04-22T09:44:30Z, finished=2026-04-22T09:47:00Z, actual=150s. Est was 240s → ratio 0.63.
 
 ### 13. Wire mirror sync into execution.md (Review) — 4 min — 🔲
 - **Files**: `skills/forge/references/execution.md`
