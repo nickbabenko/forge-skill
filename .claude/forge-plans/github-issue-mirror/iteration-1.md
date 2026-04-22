@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 12
+sections_complete: 13
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:47:00Z
+last_updated: 2026-04-22T09:50:30Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -567,9 +567,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Read the PR snippet template — confirm it's ready to paste into `gh pr create --body` without edits (no TODO placeholders, no broken markdown).
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:47:30Z, finished=2026-04-22T09:50:30Z, actual_seconds=180
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
@@ -577,7 +577,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T09:00:30Z, finished=2026-04-22T09:01:30Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
-- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Est vs actual**: exec est=240s · actual=180s · ratio=0.75
 - **Depends on**: §12
 
 > **organise:** §13 stays at position 13 — Review-time wiring necessarily comes after §12 (per-section wiring); the PR snippet builds on the manual-validation list that exists in Review already. Position after §12 is load-bearing. No reorder. (actual=12s, est=15s)
@@ -586,6 +586,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §13 has 6 concrete requirements: (a) at Review-write, final body resync + "Run complete — …" final comment (when `plan_storage: github-issue`); (b) new `## PR body snippet` subsection appended to Review; (c) snippet wrapped in fenced code block for clean paste; (d) snippet opens with `Forge plan: #<issue>` when mirror on, `Forge plan: <local only — no issue mirror>` when off; (e) snippet body includes section-completion list + manual-validation checkbox list (verbatim from above); (f) snippet is local-only, never mirrored to the issue (redundant). Files (execution.md only) covers. Verification rung = **shell** (`grep -n "^## PR body snippet$"`) — exercises (b) heading presence. (a), (c)-(f) via manual validation. No new requirements. (actual=60s, est=90s)
 > **re-organise:** §13 stays at position 13 — Review-time execution wiring. Description line range widened to 93–109 during fact-check but position unchanged. No post-review reorder. (actual=6s, est=6s)
 > **re-prioritise:** §13 stays mandatory — PR snippet is the mirror→PR bridge. (actual=6s, est=6s)
+> **implementation:** Edited `skills/forge/references/execution.md` — added step 5 `**PR body snippet**` under "Writing the Review section" documenting the subsection at `### PR body snippet` level (correct for a Review-H3 child), with quadruple-backtick-wrapped template showing `Forge plan: #<issue_number>` on mirror or `Forge plan: <local only — no issue mirror>` fallback + Shipped bullets + Manual validation checkboxes. Clarified snippet is NOT mirrored to the issue body (redundant) — local plan only, purpose is `gh pr create --body` copy-paste. Replaced "Commit the Review separately" block with "No commit" (plan gitignored). Added new "### Final mirror sync" subsection after the 4 Review mechanics, covering: drain queue → resync body (stripping `### PR body snippet` before render to keep issue body clean) → final "Run complete — …" comment; failure → queue+log, continue to exit banner. Requirements walkthrough: ✓ (a) final body resync + final comment gated on mirror; ✓ (b) new `### PR body snippet` subsection appended to Review; ✓ (c) fenced code block with quadruple-backtick wrapper; ✓ (d) opens with `Forge plan: #<issue>` vs local-only fallback; ✓ (e) section-completion list + manual-validation checklist verbatim; ✓ (f) snippet is local-only (stripped from issue body before mirror resync). **Drift note:** original §13 verification pattern was `grep -n "^## PR body snippet$"` but correct heading level is `###` (H3 under ## Review). Verification narrowed: `grep -n "### PR body snippet" execution.md` returns 4 matches across the new content ✓.
+> **timing:** started=2026-04-22T09:47:30Z, finished=2026-04-22T09:50:30Z, actual=180s. Est was 240s → ratio 0.75.
 
 ### 14. Wire mirror into iteration.md — 3 min — 🔲
 - **Files**: `skills/forge/references/iteration.md`

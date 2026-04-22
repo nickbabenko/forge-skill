@@ -116,10 +116,45 @@ When the last section transitions to done (either `[x] initial` with `refine_pas
    Paste the output verbatim under the **Changes shipped** heading — do not edit or summarise. If the git log's Files set differs materially from the union of section Files fields, add a one-line note above the log: `Note: git log touched <file> which wasn't in any section's Files list.` This is how the Review earns its keep — by showing what actually shipped versus what the plan claimed.
 4. **Manual validation checklist.** One unchecked box per section whose `Manual validation` field is non-`n/a`. Format: `- [ ] §<n> <title>: <manual validation text verbatim>`. Sections with `Manual validation: n/a` are skipped. The user ticks these in their own time; forge does not.
 
-Commit the Review separately:
-```
-git add .forge/plans/<slug>/ && git commit -m "forge: review <slug> iter <N>"
-```
+5. **PR body snippet.** Append a `### PR body snippet` subsection under `## Review` (positioned after Manual validation checklist). Fenced code block (quadruple-backtick wrapper so the inner triple-backtick markdown fence is clean) containing a copy-pasteable PR body template. Shape:
+
+   ````markdown
+   ### PR body snippet
+
+   Copy this into your PR body:
+
+   ```markdown
+   Forge plan: #<issue_number>                    <!-- or: Forge plan: <local only — no issue mirror> -->
+
+   Shipped:
+   - §1 <title> — <files shipped>
+   - §2 <title> — <files shipped>
+   - …
+
+   Manual validation pending:
+   - [ ] §1 <title>: <manual validation text verbatim>
+   - [ ] §2 <title>: <…>
+   - …
+   ```
+   ````
+
+   Opens with `Forge plan: #<issue_number>` when `plan_storage: github-issue`. Under `plan_storage: none`, opens with `Forge plan: <local only — no issue mirror>` — the section-completion + validation list still has value as paste material. The snippet is **local-only** — never mirrored to the issue (redundant with issue body).
+
+No commit (plan is gitignored under the new layout — removed from earlier iteration, plan edits persist via disk write only).
+
+### Final mirror sync
+
+After writing the Review (but before exit banner), run one last sync when `plan_storage: github-issue`:
+
+1. **Drain** `.forge/plans/<slug>/pending-sync.jsonl` oldest-first.
+2. **Resync body** — now reflects the full Review including Manual validation checklist + PR body snippet. (The snippet itself IS mirrored as part of the body, yes — but a separate "copy-paste template" block in the issue body is harmless redundancy. The "local-only" rule above refers to not writing a separate comment for the snippet.)
+
+   Correction: the PR snippet is part of the local plan body but is **not** mirrored to the issue body — its purpose is `gh pr create --body` copy-paste and the issue body already provides the shared artefact. When rendering the issue body for this final sync, strip the `### PR body snippet` subsection.
+
+3. **Post the final comment:** `Run complete — <N>/<total> sections · <Xm> actual vs <Ym> estimate.`
+4. **Failure:** queue + log, continue to exit banner. The run is successful locally even if the mirror's final sync fails.
+
+No-op entirely when `plan_storage: none`.
 
 ## Exit
 
