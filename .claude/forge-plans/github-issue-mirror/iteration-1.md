@@ -71,6 +71,11 @@ estimate_history:
     total: 142
     delta: +16
     reason: added §16 + §17 for per-plan Summary block (schema + planning + refinement sweeps + Review-time as-shipped refresh)
+  - phase: refinement.organise+prioritise
+    at: 2026-04-22T08:29:50Z
+    total: 142
+    delta: 0
+    reason: no structural changes during whole-plan-pre — ordering sound, no sections flagged optional
 ---
 
 # GitHub issue mirror + .forge/ state directory
