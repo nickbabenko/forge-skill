@@ -460,14 +460,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "git add -A" skills/forge/references/execution.md` returns nothing; `grep -n "git add \$\|git add <section" skills/forge/references/execution.md` (or equivalent pattern match for the new form) returns a match describing the explicit file list.
 - **Manual validation**: Confirm no execution step ever re-introduces `git add -A`; confirm no execution step references the plan file in a `git add`.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:41:45Z, finished=2026-04-22T08:43:00Z, actual_seconds=75
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -476,6 +476,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §12 stays at position 12 — execution per-section wiring pairs with §13 (Review wiring). Split because execution has two distinct hook surfaces (per-section commits vs the Review closeout) and the `git add -A` fix is a surgical concern that deserves its own attention. Position after §11 (refinement) matches phase order. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Two load-bearing concerns bundled: (a) per-section mirror sync during execution, (b) the `git add -A` → `git add <section files>` correction needed now that plans live at root outside the worktree. Skipping (b) alone would break execution on any run. Not optional. (actual=12s, est=15s)
+> **fact-check:** Read execution.md:50 — confirmed exact text `git add -A && git commit -m "forge: <slug> §<n> <title>"` (inside a fenced code block at step 12). §12's plan to replace `git add -A` with `git add <section.files>` is surgically accurate. Also confirmed execution.md:66–69 already documents the "stage only what the section changed" principle under "Commit hygiene" — §12's change aligns the actual command with the documented principle. No drift. (actual=75s, est=120s)
 
 ### 13. Wire mirror sync into execution.md (Review) — 4 min — 🔲
 - **Files**: `skills/forge/references/execution.md`
