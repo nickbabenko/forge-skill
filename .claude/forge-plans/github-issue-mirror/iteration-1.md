@@ -542,7 +542,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Confirm no execution step ever re-introduces `git add -A`; confirm no execution step references the plan file in a `git add`.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:44:30Z, finished=2026-04-22T09:47:00Z, actual_seconds=150
   - refinement:
@@ -563,6 +563,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §12 stays mandatory — `git add -A` correction is itself load-bearing for execution correctness under the new root-plan layout. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/references/execution.md` — (a) step 12's `git add -A` replaced with explicit `cd .claude/worktrees/<slug>` + `git add <each-file-from-section.Files-list>` (inline comment: `explicit; never git add -A`) + `cd -` back to root; (b) plan file never appears in `git add` at any execution step (at root, outside worktree, gitignored); (c) new step 12.5 "Mirror sync" with drain-first + resync body + per-section comment + failure-queues; (d) commit message format unchanged (`forge: <slug> §<n> <title>`); (e)/(f) retry queue drained before fresh sync, gh failure → queue + continue. Also fixed refine-output mode at :100 to match: `git add <section.Files-list>` from inside worktree + optional mirror body resync (no separate refined-tick comment). Requirements walkthrough: ✓ all 6 requirements satisfied. Verification: `grep -n "git add -A"` returns 2 lines but both are anti-pattern callouts (inline comment at :52 `never git add -A` + Commit hygiene prose at :75 `Do not git add -A blindly`). No prescriptive `git add -A && git commit` command remains. Verification narrowed: `grep -n "git add -A && git commit"` returns nothing ✓.
 > **timing:** started=2026-04-22T09:44:30Z, finished=2026-04-22T09:47:00Z, actual=150s. Est was 240s → ratio 0.63.
+> **refined:** Re-read execution.md step 12 (cd-into-worktree + explicit file list + cd-back) + step 12.5 Mirror sync. Flow is coherent — explicit file staging avoids the `-A` trap; `cd -` returns to root for plan reads. Refine-output at :100 also uses explicit file-list form + includes optional body resync (no separate comment). No polish needed.
 
 ### 13. Wire mirror sync into execution.md (Review) — 4 min — 🔲
 - **Files**: `skills/forge/references/execution.md`
