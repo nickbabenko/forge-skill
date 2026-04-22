@@ -137,7 +137,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "^0\. \*\*Init \`.forge/\`\*\*" skills/forge/references/intake.md` returns a match and the step describes the four requirements above.
 - **Manual validation**: `n/a` — doc change, next `/forge` run dogfoods it (deferred).
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -146,14 +146,16 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:32:00Z, finished=2026-04-22T08:33:00Z, actual_seconds=60
     - requirements: started=2026-04-22T08:49:00Z, finished=2026-04-22T08:50:00Z, actual_seconds=60
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=180s · actual=null · ratio=null
 
 > **organise:** §1 stays at position 1 — base-infra section with no upstream deps; every downstream section assumes `.forge/` exists and is configured. No reorders within chunk 1 (§1–§10). Considered moving §16 adjacent to §5 to cluster schema edits, but kept current order to avoid renumbering churn — §6 forward-references Summary per §16 with a note instead. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Init is the precondition for every downstream section — `.forge/` creation + gitignore write blocks paths, schema, intake, SKILL.md. Not optional. (actual=12s, est=15s)
 > **fact-check:** Read `skills/forge/references/intake.md` (130 lines, confirmed). Current structure has 10 numbered steps (step 1 slug → step 10 hand-off). §1 plan to insert a new "step 0" before step 1 is structurally coherent — no renumbering of existing steps needed since "0" prefixes cleanly. §1 cites no source-file line numbers to verify (pure structural insertion). File exists; no drift. Requirements verify via grep for literal strings in intake.md after edit — verification command holds. (actual=60s, est=120s)
 > **requirements:** §1 has 5 concrete requirements: (a) new intake step 0 creates `.forge/` + `.forge/plans/` at root with `mkdir -p`; (b) writes `.forge/.gitignore` with `plans/*/pending-sync.jsonl` if absent; (c) appends `.forge/` to root `.gitignore` if not already ignored (substring match); (d) runs from root cwd (pre-worktree); (e) idempotent. Files list (intake.md only) covers the single target. Verification rung = **shell** (grep for step 0 heading) — parses; exercises (a)–(e) via the step body it matches. Verification is surface-level for a doc pass — actual idempotency (requirement e) is covered by manual validation via dogfooding. No new requirements surfaced. (actual=60s, est=90s)
+> **re-organise:** §1 stays at position 1 — no post-review changes. fact-check and requirements surfaced no structural deltas for this section. Dep flow intact (§1 remains precondition for §2–§17). (actual=6s, est=6s)
+> **re-prioritise:** §1 stays mandatory — no post-review priority change. Init remains the precondition for every downstream section; no evidence emerged that it could be deferred or dropped. (actual=6s, est=6s)
 
 ### 2. Path migration: `.claude/forge-plans/` → `.forge/plans/` — 3 min — 🔲
 - **Files**: `skills/forge/SKILL.md`, `skills/forge/references/intake.md`, `skills/forge/references/planning.md`, `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`, `skills/forge/references/iteration.md`, `skills/forge/references/plan-schema.md`, `README.md`
@@ -167,7 +169,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -rn "\.claude/forge-plans" /Users/nickbabenko/Developer/forge-skill/.claude/worktrees/github-issue-mirror/skills/ /Users/nickbabenko/Developer/forge-skill/.claude/worktrees/github-issue-mirror/README.md` returns empty (the current plan file in `.claude/forge-plans/github-issue-mirror/` is exempt as a historical run artifact — scan scope intentionally excludes the plan dir).
 - **Manual validation**: `n/a` — doc-only.
 - **Tags**: refactor
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -176,8 +178,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:33:15Z, finished=2026-04-22T08:34:15Z, actual_seconds=60
     - requirements: started=2026-04-22T08:47:45Z, finished=2026-04-22T08:49:00Z, actual_seconds=75
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=180s · actual=null · ratio=null
 - **Depends on**: §1
 
@@ -185,6 +187,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **prioritise:** Mandatory. Every other section's Files lists and verification greps reference the new path; skipping leaves the codebase in an inconsistent half-migrated state. Not optional. (actual=12s, est=15s)
 > **fact-check:** Grep for `.claude/forge-plans` across all 9 Files in §2 — confirmed occurrences in every file: SKILL.md:13, intake.md:5, planning.md:2, refinement.md:2, execution.md:3, iteration.md:4, plan-schema.md:1, estimation.md:0 (!), README.md:7. Total 37 hits across 8 files. **Drift found:** `estimation.md` has 0 occurrences — can be dropped from §2's Files list. Updating inline. No line numbers cited; grep-replace section. (actual=60s, est=120s)
 > **requirements:** §2 has 3 concrete requirements: (a) zero `.claude/forge-plans` matches remain in `skills/` + `README.md` after section ships; (b) all `.forge/plans/` mentions syntactically consistent; (c) SKILL.md `/forge list` scan pseudocode drops worktree-embedded glob. Files list (8 files post-drift) covers every file that currently contains the old path. Verification (grep over entire worktree skills + README) exercises (a) directly; (b) + (c) not independently tested by the grep — acceptable for a doc pass, covered by manual validation. Verification rung = **shell** (grep); command parses, paths exist. No new requirements discovered. (actual=75s, est=90s)
+> **re-organise:** §2 stays at position 2 — Files list was trimmed during fact-check (dropped estimation.md — 0 hits) but that's scope content, not ordering. Dep flow intact (§2 depends on §1; §3+ depend on §2). No reorder. (actual=6s, est=6s)
+> **re-prioritise:** §2 stays mandatory — no priority delta post-review. Path migration remains load-bearing for every downstream section's Files claims. (actual=6s, est=6s)
 
 ### 3. Rewrite intake.md for root-plan layout — 4 min — 🔲
 - **Files**: `skills/forge/references/intake.md`
@@ -199,7 +203,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "mkdir -p .forge/plans" skills/forge/references/intake.md` returns at least one line AND `grep -n "git add .claude/forge-plans\|git add .forge/plans" skills/forge/references/intake.md` returns nothing (no plan-commit step remains).
 - **Manual validation**: Read through the rewritten Phase 0 steps end-to-end; confirm the flow is: slug → iteration detection → signals → complexity → base branch → worktree → **plan write at root** → hand-off. No phantom commit step.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -208,8 +212,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:34:15Z, finished=2026-04-22T08:35:00Z, actual_seconds=45
     - requirements: started=2026-04-22T08:50:00Z, finished=2026-04-22T08:51:00Z, actual_seconds=60
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 - **Depends on**: §1, §2
 
@@ -217,6 +221,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **prioritise:** Mandatory. Intake is Phase 0's entry; without this section the skeleton would still try to write into the old `.claude/forge-plans/` path and attempt a commit. Not optional. (actual=12s, est=15s)
 > **fact-check:** Re-read `skills/forge/references/intake.md` — confirms 10 numbered steps. Verified referenced step numbers match file: step 2 (iteration detection, line 20), step 6 (worktree creation, line 50), step 7 (plan dir + skeleton write, line 56), step 9 (skeleton commit, line 107). §3's plan to modify steps 2/7, remove step 9, preserve step 6 is structurally coherent. No drift. (actual=45s, est=120s)
 > **requirements:** §3 has 6 concrete requirements: (a) step 7 rewritten to write at root `.forge/plans/<slug>/`; (b) step 9 (current skeleton commit) removed; (c) step 2 scan updated to single root path; (d) step 6 worktree creation preserved; (e) new "Where this runs" doc note clarifies cwd split; (f) "Don't" section dropped worktree-anchor note + added "Don't commit the plan file". Files (intake.md only) covers the single target. Verification rung = **shell** (grep for `mkdir -p .forge/plans` presence + `git add .claude/forge-plans|git add .forge/plans` absence) — exercises (a) + (b). (c)/(d)/(e)/(f) covered by manual validation (re-read end-to-end). No new requirements. (actual=60s, est=90s)
+> **re-organise:** §3 stays at position 3 — intake.md rewrite. No post-review structural changes. Dep flow intact (§3 after §1+§2, before §4). (actual=6s, est=6s)
+> **re-prioritise:** §3 stays mandatory — intake is Phase 0 entry; no post-review priority delta. (actual=6s, est=6s)
 
 ### 4. Update SKILL.md for new layout + cwd split — 4 min — 🔲
 - **Files**: `skills/forge/SKILL.md`
@@ -230,7 +236,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "The plan file never lives inside a worktree" skills/forge/SKILL.md` returns a match; `grep -n "Issue mirror mode" skills/forge/SKILL.md` returns a section heading; `grep -n "\.claude/worktrees/\*/\.claude/forge-plans" skills/forge/SKILL.md` returns nothing.
 - **Manual validation**: Read through the new Modes table + Quick reference + Issue mirror mode section — confirm the cwd split is clear enough that someone reading SKILL.md cold knows where plan reads vs code writes happen.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -239,8 +245,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:35:00Z, finished=2026-04-22T08:35:45Z, actual_seconds=45
     - requirements: started=2026-04-22T08:51:00Z, finished=2026-04-22T08:52:00Z, actual_seconds=60
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 - **Depends on**: §2, §3
 
@@ -248,6 +254,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **prioritise:** Mandatory. SKILL.md is the user-facing entry; leaving it describing the old path convention creates drift between instructions and actual behaviour. Not optional. (actual=12s, est=15s)
 > **fact-check:** Grep for SKILL.md section headings — confirmed: `## Plan file location` (line 66), `## List mode` (line 74), `## Worktree mode (default)` (line 161), `## In-place mode` (line 207), `## Quick reference` (line 332). §4's edits target all these; new "Issue mirror mode" section positions cleanly after line 207 and before `## Loop driver` (at 230+). No drift. (actual=45s, est=120s)
 > **requirements:** §4 has 5 concrete requirements: (a) "Plan file location" section rewritten with "never lives inside a worktree" statement; (b) cwd-split prose paragraph added near Worktree mode; (c) `/forge list` Implementation pseudocode replaced with single `.forge/plans/*` glob + dedupe logic pruned; (d) new "Issue mirror mode" section added after In-place mode; (e) Quick reference gains "Enable issue mirroring" row. Files (SKILL.md only) covers target. Verification rung = **shell** (3 greps) — exercises (a) via `"never lives inside a worktree"` string match, (d) via `"Issue mirror mode"` heading match, partial (c) via absence of old worktree-embedded glob. (b)/(e) rely on manual validation (structural reading). No new requirements. (actual=60s, est=90s)
+> **re-organise:** §4 stays at position 4 — SKILL.md is the entrypoint; its consolidated update after §2/§3 land. No post-review structural changes. (actual=6s, est=6s)
+> **re-prioritise:** §4 stays mandatory — no priority delta post-review. SKILL.md describes user-facing behaviour; must match reality. (actual=6s, est=6s)
 
 ### 5. Extend plan-schema.md frontmatter with mirror fields — 3 min — 🔲
 - **Files**: `skills/forge/references/plan-schema.md`
@@ -260,7 +268,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "^plan_storage:\|^issue_number:\|^issue_url:\|^area_labels:\|^mirror_sync_state:\|^overlap_report:" skills/forge/references/plan-schema.md` returns 6 matches.
 - **Manual validation**: Re-read the frontmatter YAML block — confirm it parses as valid YAML mentally (no indentation drift, no missing colons).
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -269,14 +277,16 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:35:45Z, finished=2026-04-22T08:36:30Z, actual_seconds=45
     - requirements: started=2026-04-22T08:52:00Z, finished=2026-04-22T08:53:00Z, actual_seconds=60
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=180s · actual=null · ratio=null
 
 > **organise:** §5 stays at position 5 — schema is the upstream contract for §6 (issue-mirror.md), §9 (planning issue wiring), §11/12/13 (refinement + execution mirror wiring), §14 (iteration carry-forward), and §16 (Summary block). Positioning before §6 is load-bearing. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Every mirror-wiring section (§9, §11, §12, §14) relies on the new frontmatter keys being specced. Dropping §5 means dangling references in downstream reference files. Not optional. (actual=12s, est=15s)
 > **fact-check:** Read plan-schema.md:70–79 — confirmed: line 74 is `created_at`, line 75 is `last_updated`, line 76 is the closing `---` of the frontmatter YAML block, line 77 closes the fenced schema example, line 79 begins `### Status values`. §5's claim that new keys insert "before line 76" is correct. No drift. (actual=45s, est=120s)
 > **requirements:** §5 has 3 concrete requirements: (a) 6 new frontmatter keys (`plan_storage`, `issue_number`, `issue_url`, `area_labels`, `mirror_sync_state`, `overlap_report`) inserted before closing `---`; (b) pointer paragraph below frontmatter explaining these fields are mirror-only + pointing to issue-mirror.md; (c) Status values table unchanged (no new statuses for mirror failures). Files (plan-schema.md only) covers target. Verification rung = **shell** (grep `^(plan_storage|issue_number|issue_url|area_labels|mirror_sync_state|overlap_report):`) — returns 6 matches, directly exercises (a). (b)/(c) covered by manual validation. No new requirements. (actual=60s, est=90s)
+> **re-organise:** §5 stays at position 5 — schema upstream of §6–§17. No post-review structural changes. (actual=6s, est=6s)
+> **re-prioritise:** §5 stays mandatory — schema is the contract every mirror-wiring section depends on. (actual=6s, est=6s)
 
 ### 6. Create issue-mirror.md (config + body layout) — 5 min — 🔲
 - **Files**: `skills/forge/references/issue-mirror.md`
@@ -291,7 +301,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `test -f skills/forge/references/issue-mirror.md && grep -cE "^## (Config|Issue creation|Body layout)$" skills/forge/references/issue-mirror.md` returns `3`.
 - **Manual validation**: Read the file end-to-end — confirm someone implementing the mirror could produce a valid issue from this doc alone without consulting planning.md.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -300,8 +310,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:36:30Z, finished=2026-04-22T08:37:15Z, actual_seconds=45
     - requirements: started=2026-04-22T08:53:00Z, finished=2026-04-22T08:54:15Z, actual_seconds=75
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=300s · actual=null · ratio=null
 - **Depends on**: §5
 
@@ -309,6 +319,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **prioritise:** Mandatory. Without this file, every mirror-wiring section (§9–§14) has no reference to point at. Core feature ref; not optional. (actual=12s, est=15s)
 > **fact-check:** Glob for `skills/forge/references/issue-mirror.md` — **[new]**, confirmed absent. §6 creates this file. No existing code to verify against; fact-check for creation-sections is file-absence + named-sibling-file sanity. §5 (plan-schema.md) extension is ahead in dep chain; `gh issue create` is a standard CLI invocation (confirmed available via usage in intake.md:43). No drift. (actual=45s, est=120s)
 > **requirements:** §6 has 6 concrete requirements: (a) file exists at `skills/forge/references/issue-mirror.md`; (b) `## Config` section documents `.forge/config.json` schema — `plan_storage`, `issue.labels.base`, `issue.labels.areas`, `issue.area_inference`, `issue.assign_author`, `issue.ignore_overlap_paths`; (c) `## Issue creation` section with gh command + failure handling; (d) `## Body layout` section with markdown template + HTML state comment; (e) state comment machine-parseable (`slug=`, `iteration=` regex-extractable); (f) area label derivation spec — glob map + top-level-dir fallback + allowlist filter. Files (1 new file) covers. Verification rung = **shell** (`test -f` + `grep -cE "^## (Config|Issue creation|Body layout)$"` returns 3) — exercises (a), (b), (c), (d) heading presence. (e), (f) covered by manual-validation (content depth read). No new requirements. (actual=75s, est=90s)
+> **re-organise:** §6 stays at position 6 — issue-mirror.md pt 1. No post-review changes. Forward-reference note for Summary (added by §16) remains appropriate. (actual=6s, est=6s)
+> **re-prioritise:** §6 stays mandatory — core reference every mirror-wiring section depends on. (actual=6s, est=6s)
 
 ### 7. Extend issue-mirror.md with sync cadence + retry queue + PR snippet — 5 min — 🔲
 - **Files**: `skills/forge/references/issue-mirror.md`
@@ -321,7 +333,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -cE "^## (Sync cadence|Retry queue|Failure modes|PR body snippet)$" skills/forge/references/issue-mirror.md` returns `4`.
 - **Manual validation**: Walk through the retry queue example mentally — confirm a stuck entry after 5 attempts is recoverable (user edits `.failed` file manually, re-queues).
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -330,8 +342,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:37:15Z, finished=2026-04-22T08:38:00Z, actual_seconds=45
     - requirements: started=2026-04-22T08:54:15Z, finished=2026-04-22T08:55:15Z, actual_seconds=60
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=300s · actual=null · ratio=null
 - **Depends on**: §6
 
@@ -339,6 +351,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **prioritise:** Mandatory. Retry queue is load-bearing — without it, a transient `gh` failure during refinement leaves the mirror stuck and the user unaware. PR snippet is the only "handoff to GitHub PR" surface; also mandatory. Not optional. (actual=12s, est=15s)
 > **fact-check:** Same file as §6 (issue-mirror.md); will exist once §6 executes, §7 then appends to it. No existing references to verify. JSONL format for pending-sync queue is standard (one JSON object per line); no prior forge conventions to collide with. No drift. (actual=45s, est=120s)
 > **requirements:** §7 has 4 concrete requirements: (a) `## Sync cadence` section enumerates each sync trigger + one-line what/when; (b) `## Retry queue` documents JSONL format with worked example + max attempts (5) + `.failed` overflow; (c) `## Failure modes` enumerates gh missing/unauthed/no-remote, issue-create failure, transient network, issue-deleted-mid-run; (d) `## PR body snippet` with markdown template opening `Forge plan: #<issue>`. Files (issue-mirror.md, shared with §6) covers. Verification rung = **shell** (`grep -cE "^## (Sync cadence|Retry queue|Failure modes|PR body snippet)$"` returns 4) — exercises heading presence for all 4. Content depth (format of retry queue, failure recovery behaviour) covered by manual validation. No new requirements. (actual=60s, est=90s)
+> **re-organise:** §7 stays at position 7 — issue-mirror.md pt 2. No post-review structural changes. Still paired with §6. (actual=6s, est=6s)
+> **re-prioritise:** §7 stays mandatory — retry queue + PR snippet + failure modes are all load-bearing. (actual=6s, est=6s)
 
 ### 8. Create cross-plan-discovery.md — 4 min — 🔲
 - **Files**: `skills/forge/references/cross-plan-discovery.md`
@@ -354,7 +368,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `test -f skills/forge/references/cross-plan-discovery.md && grep -cE "^## " skills/forge/references/cross-plan-discovery.md` returns ≥3 (query + algorithm + output sections at minimum).
 - **Manual validation**: Mentally walk through the overlap scoring with two synthetic issues — confirm the Conflict vs Adjacent classification produces the expected result.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -363,14 +377,16 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:38:00Z, finished=2026-04-22T08:38:45Z, actual_seconds=45
     - requirements: started=2026-04-22T08:55:15Z, finished=2026-04-22T08:56:15Z, actual_seconds=60
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 
 > **organise:** §8 stays at position 8 — no hard dep on §5/§6/§7 (discovery is an independent algorithm reading issues' body + labels, not the same contracts as the mirror), but logically belongs after the mirror foundation. Position 8 groups it with the core feature sections. Considered earlier position (between §5 and §6) but kept here to preserve the "reference files first, wiring last" shape of the plan. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Cross-plan discovery is an explicit user-added scope item (the feature that turns the mirror into a coordination layer, not just a log). Dropping it breaks the multi-user use case the user flagged. Not optional. (actual=12s, est=15s)
 > **fact-check:** Glob for `skills/forge/references/cross-plan-discovery.md` — **[new]**, confirmed absent. `gh issue list` flags (`--label`, `--state`, `--json`) are standard gh-cli; no version drift. Algorithm (file-overlap + area-overlap set intersection) is self-contained — no prior forge patterns to collide with. No drift. (actual=45s, est=120s)
 > **requirements:** §8 has 6 concrete requirements: (a) file exists; (b) documents exact `gh issue list` query + JSON fields; (c) algorithmic spec (file-overlap + `ignore_overlap_paths` exclusion + area-overlap set intersection + classification rules); (d) output format with `### Conflicts` + `### Adjacent work` subsections + no-overlap single-line fallback; (e) failure mode (gh fails → skip with stub, don't block); (f) called from planning.md step 6.9. Files (1 new file) covers. Verification rung = **shell** (`test -f` + `grep -cE "^## "` returns ≥3) — exercises (a) + section count. (b)/(c)/(d)/(e) via manual validation of content. (f) cross-validated in §10's wiring. No new requirements. (actual=60s, est=90s)
+> **re-organise:** §8 stays at position 8 — cross-plan-discovery.md. Grouped with mirror feature sections. No post-review structural changes. (actual=6s, est=6s)
+> **re-prioritise:** §8 stays mandatory — the coordination-layer feature user explicitly added. (actual=6s, est=6s)
 
 ### 9. Wire issue creation + area labels into planning.md — 4 min — 🔲
 - **Files**: `skills/forge/references/planning.md`
@@ -385,7 +401,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "^(6\.5|6\.75|6\.8)\." skills/forge/references/planning.md` returns 3 matches, each describing one of the new steps above.
 - **Manual validation**: `n/a` — doc change, dogfood on next run.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -394,8 +410,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:38:45Z, finished=2026-04-22T08:39:30Z, actual_seconds=45
     - requirements: started=2026-04-22T08:56:15Z, finished=2026-04-22T08:57:15Z, actual_seconds=60
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 - **Depends on**: §5, §6
 
@@ -403,6 +419,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **prioritise:** Mandatory. This is the moment the issue is created + tracked in frontmatter — if skipped, no other sync point (refinement, execution, iteration) has an issue to write to. Not optional. (actual=12s, est=15s)
 > **fact-check:** Read planning.md step structure — confirmed: 9 numbered steps (step 1 spawn agents :13 → step 9 stop :110). Inserting new sub-steps 6.5/6.75/6.8 between step 6 (self-check, :63) and step 7 (compute estimate, :74) is structurally coherent. `gh issue create --label` flag confirmed via gh-cli standard invocation. No drift. (actual=45s, est=120s)
 > **requirements:** §9 has 6 concrete requirements: (a) new step 6.5 — area label derivation per issue-mirror.md spec; (b) new step 6.75 — issue creation when `plan_storage: github-issue`; (c) new step 6.8 — first body sync + first comment; (d) all new steps no-op when `plan_storage: none` (frontmatter gate); (e) gh failure handling — warn + queue + continue; (f) current step 8 commit message format unchanged. Files (planning.md only) covers. Verification rung = **shell** (`grep -nE "^(6\.5|6\.75|6\.8)\."`) returns 3 — exercises (a)/(b)/(c) step presence. (d)/(e) covered by manual validation on dogfood runs. (f) is a preservation constraint — verified by `grep` absence of edits to step 8. No new requirements. (actual=60s, est=90s)
+> **re-organise:** §9 stays at position 9 — first planning.md wiring section. Paired with §10. No post-review changes. (actual=6s, est=6s)
+> **re-prioritise:** §9 stays mandatory — issue creation is Phase 1's entry to the mirror. (actual=6s, est=6s)
 
 ### 10. Wire cross-plan discovery into planning.md — 4 min — 🔲
 - **Files**: `skills/forge/references/planning.md`
@@ -417,7 +435,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "^6\.9\.\s" skills/forge/references/planning.md` returns a match, AND `grep -n "## Overlap report" skills/forge/references/planning.md` returns a match showing the body section gets added.
 - **Manual validation**: Walk through the step order in planning.md end-to-end: self-check → area labels → issue create → first comment → overlap discovery → Phase 1 commit + status flip. Order should be stable and sensible.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -426,8 +444,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:39:30Z, finished=2026-04-22T08:40:15Z, actual_seconds=45
     - requirements: started=2026-04-22T08:57:15Z, finished=2026-04-22T08:58:15Z, actual_seconds=60
-    - re-organise: started=null, finished=null, actual_seconds=null
-    - re-prioritise: started=null, finished=null, actual_seconds=null
+    - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
+    - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 - **Depends on**: §8, §9
 
@@ -435,6 +453,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **prioritise:** Mandatory. This is the coordination-layer payoff — the user called this out explicitly as "the thing that turns the mirror into a coordination surface." Dropping it reduces the feature to "a nicer log." Not optional. (actual=12s, est=15s)
 > **fact-check:** Same planning.md structure as §9. New step 6.9 inserts after §9's 6.8 and before step 7 (estimate). Position respects the "issue must exist before discovery can post comment to it" ordering. §10's reference to `cross-plan-discovery.md` depends on §8 landing first — but §8's file is new, so no drift possible. No drift. (actual=45s, est=120s)
 > **requirements:** §10 has 6 concrete requirements: (a) new step 6.9 — cross-plan discovery per cross-plan-discovery.md spec; (b) step writes `## Overlap report` body section with Conflict/Adjacent subsections (or no-overlap single-line); (c) sets `overlap_report` frontmatter to terse summary; (d) when mirror is on, step also posts report as issue comment (routes through retry queue on failure); (e) no-op when `plan_storage: none`; (f) runs BEFORE awaiting_review commit. Files (planning.md only) covers. Verification rung = **shell** (`grep -nE "^6\.9\.\s"` + `grep -n "## Overlap report"`) returns both — exercises (a) + (b) directly. (c)/(d)/(e)/(f) via manual validation. No new requirements. (actual=60s, est=90s)
+> **re-organise:** §10 stays at position 10 — second planning.md wiring (overlap), closes chunk 1. No post-review structural changes. (actual=6s, est=6s)
+> **re-prioritise:** §10 stays mandatory — coordination-layer payoff. (actual=6s, est=6s)
 
 ### 11. Wire mirror sync into refinement.md — 4 min — 🔲
 - **Files**: `skills/forge/references/refinement.md`
