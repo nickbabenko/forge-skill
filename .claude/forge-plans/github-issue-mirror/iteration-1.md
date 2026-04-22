@@ -636,7 +636,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "summary-refresh|## Summary \(as shipped\)|Summary.*(fact-check|requirements)" skills/forge/references/refinement.md` returns ≥2 matches; `grep -n "## Summary (as shipped)" skills/forge/references/execution.md` returns a match in the Review spec.
 - **Manual validation**: Read through refinement.md's description of the fact-check + requirements sweep — confirm it's clear that Summary is a sweep target but not a section. Read execution.md's Review spec — confirm the "as shipped" block lands below the original, not at the end.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -644,7 +644,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:46:45Z, finished=2026-04-22T08:47:30Z, actual_seconds=45
-    - requirements: started=null, finished=null, actual_seconds=null
+    - requirements: started=2026-04-22T09:04:20Z, finished=2026-04-22T09:05:30Z, actual_seconds=70
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
@@ -653,3 +653,4 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **organise:** §17 stays at position 17 — final section. Depends on §16 (Summary block defined) and implicitly on §11/§12/§13 (refinement + execution wiring §17 extends). Position 17 respects both explicit and implicit deps. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Completes the Summary feature — without §17, the Summary block is written at Phase 1 but never refined against evolving plan state, and never has an "as shipped" refresh. Half-shipping the feature is worse than not shipping. Not optional. (actual=12s, est=15s)
 > **fact-check:** Read refinement.md (full pass structure) and execution.md (:93-109 Review spec) — already covered in §11/§13 fact-checks. §17's sweep target (Summary block) lands in the same refine-step + whole-plan loops specced at refinement.md:127+. Execution's `## Summary (as shipped)` subsection inserts into Review spec at execution.md:93+ alongside §13's PR snippet — both positions compatible. No drift. (actual=45s, est=120s)
+> **requirements:** §17 has 7 concrete requirements: (a) refinement.md fact-check pass explicitly sweeps the Summary block as a micro-section; (b) refinement.md requirements pass likewise sweeps Summary; (c) organise/prioritise/critique/re-organise/re-prioritise explicitly NOT applicable to Summary — documented; (d) Summary drift updates land inline with `> **summary-refresh:** …` blockquote; (e) execution.md Review appends `## Summary (as shipped)` subsection directly below the original `## Summary`, not at file end; (f) "as shipped" shape mirrors original (opener + Outcome + Notable), describing actual outcomes; (g) original Summary never overwritten. Files (refinement.md + execution.md) covers. Verification rung = **shell** (grep for specific strings in each file) — exercises (a)/(b)/(d) in refinement.md + (e) in execution.md. (c)/(f)/(g) via manual validation on dogfood. No new requirements. (actual=70s, est=90s)
