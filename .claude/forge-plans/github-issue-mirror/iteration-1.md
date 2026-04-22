@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 14
+sections_complete: 15
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:52:30Z
+last_updated: 2026-04-22T09:55:30Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -637,9 +637,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Read the README front-to-back — confirm the install story still works (plugin install + /forge), and the new sections fit the existing tone.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:53:00Z, finished=2026-04-22T09:55:30Z, actual_seconds=150
   - refinement:
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
@@ -647,7 +647,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T09:02:20Z, finished=2026-04-22T09:03:20Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:08:30Z, finished=2026-04-22T09:10:00Z, actual_seconds=6
-- **Est vs actual**: exec est=180s · actual=null · ratio=null
+- **Est vs actual**: exec est=180s · actual=150s · ratio=0.83
 - **Depends on**: §2, §6, §7, §8
 
 > **organise:** §15 stays at position 15 — README is the user-facing entry, documented after all internal behaviour is specced (so the README can describe reality, not aspirations). Natural "docs at the end" position. No reorder. (actual=12s, est=15s)
@@ -656,6 +656,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §15 has 5 concrete requirements: (a) README explains `.forge/` is always-gitignored root state; (b) new "GitHub issue mirroring" subsection covering config location, schema example, what syncs, when, failure behaviour; (c) "Cross-plan discovery" paragraph explaining overlap report at awaiting_review gate; (d) realistic `.forge/config.json` example with `plan_storage`, `issue.labels.base/areas`, `issue.area_inference`; (e) zero remaining `.claude/forge-plans/` references (covered by §2 but verify post-ship). Files (README.md only) covers. Verification rung = **shell** (grep for headings + config path string) — exercises (b)/(c) heading presence + (d) path presence. (a)/(e) via manual validation. No new requirements. (actual=60s, est=90s)
 > **re-organise:** §15 stays at position 15 — README after all behaviour specs. No post-review structural changes. (actual=6s, est=6s)
 > **re-prioritise:** §15 stays mandatory — docs-behaviour alignment. (actual=6s, est=6s)
+> **implementation:** Edited `README.md` — (a) "Plan files in your repo" section rewritten: `.forge/plans/<slug>/iteration-<N>.md` at root regardless of mode, `.forge/` always-gitignored, note about the worktree-for-code-only split, opt-in path to commit plans manually; (b) new `## GitHub issue mirroring` section (line 244) with full config JSON example + 4 bullet-list describing what syncs when + failure handling + state-comment mechanism + pointer to `skills/forge/references/issue-mirror.md`; (c) new `## Cross-plan discovery` section (line 278) with conflict vs adjacency distinction + where the report lands (body + issue comment) + "No open forge plans overlap…" clean case + adoption-dependency caveat + pointer to cross-plan-discovery.md; (d) realistic `.forge/config.json` example with all fields populated; (e) Plugin structure file tree updated to include the 2 new reference files. Requirements walkthrough: ✓ (a) always-gitignored `.forge/` explained; ✓ (b) GitHub issue mirroring section present; ✓ (c) Cross-plan discovery paragraph present; ✓ (d) config example shown; ✓ (e) zero `.claude/forge-plans` references. Verification: `grep "^## (GitHub issue mirroring|Cross-plan discovery)"` returns 2 ✓; `grep ".forge/config.json"` returns match ✓; `grep -c ".claude/forge-plans"` returns 0 ✓.
+> **timing:** started=2026-04-22T09:53:00Z, finished=2026-04-22T09:55:30Z, actual=150s. Est was 180s → ratio 0.83.
 
 ### 16. Add `## Summary` block to plan schema + planning — 4 min — 🔲
 - **Files**: `skills/forge/references/plan-schema.md`, `skills/forge/references/planning.md`

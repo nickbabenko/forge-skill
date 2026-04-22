@@ -235,15 +235,56 @@ These are the failure modes observed in prior ad-hoc runs. Each is explicitly pr
 
 ## Plan files in your repo
 
-By default, plan files live at `<worktree>/.forge/plans/<slug>/iteration-<N>.md` inside a dedicated worktree (`.claude/worktrees/<slug>/`) on branch `forge/<slug>`, cut from your default branch. Commits to that branch include the plan file and all source-file changes — so merging `forge/<slug>` brings both into your default branch as durable documentation. Future `git blame` + a read of `iteration-N.md` tells the full story.
+Plan files live at `.forge/plans/<slug>/iteration-<N>.md` at your repo's root — **single location regardless of mode**. `.forge/` is always-gitignored (forge's intake writes it to the root `.gitignore` on first run), so plans are local scratch state rather than a committed artefact. The worktree at `.claude/worktrees/<slug>/` (default) is for code-change commits only; the plan itself stays at root, and `cd`'ing between the two is what forge does internally — you don't need to think about it.
 
-Under `--in-place`, plan files live at `.forge/plans/<slug>/iteration-<N>.md` at the project root and commit to whatever branch is checked out.
+The "merge `forge/<slug>` branch" step gives you just the source-file changes. If you want to share the plan artifact with teammates, see **GitHub issue mirroring** below — forge can mirror the plan body + per-pass-boundary comments to a GitHub issue. Otherwise, the plan lives in your local filesystem.
 
-To keep plan files local instead of committing them, add to your project's `.gitignore` (worktree mode still creates them, but git won't track them):
+To commit plan files anyway (e.g. you're the sole user and want them in git), remove the `.forge/` line from your root `.gitignore` after intake writes it, then `git add .forge/plans/<slug>/iteration-N.md` manually on whichever branch you choose. Forge itself never commits the plan.
 
+## GitHub issue mirroring
+
+Optional. Enable by creating `.forge/config.json`:
+
+```json
+{
+  "plan_storage": "github-issue",
+  "issue": {
+    "labels": {
+      "base": ["forge"],
+      "areas": ["auth", "checkout", "ui", "admin", "infra"]
+    },
+    "area_inference": {
+      "auth": ["src/auth/**"],
+      "checkout": ["src/checkout/**"],
+      "ui": ["apps/web/src/components/**", "packages/ui/**"]
+    },
+    "assign_author": true,
+    "ignore_overlap_paths": ["package.json", "pnpm-lock.yaml"]
+  }
+}
 ```
-.forge/plans/
-```
+
+With the config present, forge creates a GitHub issue at the end of Phase 1 (requires `gh` authed) and mirrors the plan to it throughout the run:
+
+- **Body** is re-rendered (edit-in-place) at each pass boundary — reflects the plan's current state, with section checkboxes tracking completion.
+- **Comments** append a short summary at each pass boundary: `Phase 1 complete · Refinement · organise+prioritise complete · … · Run complete — X/Y sections, actual vs est`.
+- **Labels** — a base `forge` label plus `area:*` labels inferred from the Files list against the allowlist (filters out unknown areas silently; falls back to first-top-level-dir when `area_inference` is empty).
+- **Failure handling** — if `gh` ever fails (unauthed, network hiccup, rate limit), forge queues the write to `.forge/plans/<slug>/pending-sync.jsonl` and retries at the next pass boundary. Never blocks a run.
+
+The issue body includes a `<!-- forge:state:v1 slug=... iteration=... -->` HTML marker so forge can re-read its own state on re-sync — and so teammates running forge can discover your plan (see Cross-plan discovery below).
+
+Full reference: `skills/forge/references/issue-mirror.md`.
+
+## Cross-plan discovery
+
+When mirroring is enabled, forge queries open `forge`-labelled issues at the end of Phase 1 — before the `awaiting_review` gate — and reports overlap with other teammates' in-flight plans. Two kinds:
+
+- **File conflicts** (strong signal): Files paths in common (minus `ignore_overlap_paths`). Written as `## Overlap report` → `### Conflicts (shared files)` in your plan body.
+- **Area adjacencies** (weak signal): two or more shared `area:*` labels but no file overlap. Written as `### Adjacent work (shared areas)`.
+
+The report lands both in your local plan body (so you see it at the review gate) and as a comment on your new issue (so teammates reading their own forge issues get the notification). If you don't see anything useful at the gate, it's `No open forge plans overlap with this one.` — one line, done.
+
+Discovery depends on everyone on the team using forge consistently + the area allowlist being shared across plans. Patchy adoption = noisy reports; surface but don't auto-pause. See `skills/forge/references/cross-plan-discovery.md` for the full algorithm.
 
 ## Plugin structure
 
@@ -261,6 +302,8 @@ skills/forge/
     ├── iteration.md            # Phase 4 — scoped re-iteration
     ├── estimation.md           # Formulas + revisions during elaboration + drift check
     ├── plan-schema.md          # Plan markdown schema, evidence blockquote format
+    ├── issue-mirror.md         # Optional GitHub issue mirroring (config, sync cadence, retry queue)
+    ├── cross-plan-discovery.md # Overlap algorithm for multi-user coordination
     └── critique.md             # Mandatory /critique on ui sections
 ```
 
