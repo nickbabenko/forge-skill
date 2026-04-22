@@ -73,8 +73,22 @@ phase_timings:                            # wall-clock windows per phase; append
 
 created_at: 2026-04-15T10:00:00Z
 last_updated: 2026-04-15T10:30:00Z
+
+# --- Optional mirror fields. Absent = plan_storage: none (local-only). ---
+# Set by intake when .forge/config.json is present. See references/issue-mirror.md.
+plan_storage: none              # none | github-issue
+issue_number: null              # int | null — populated at end of Phase 1 when mirror enabled
+issue_url: null                 # string | null — e.g. "https://github.com/owner/repo/issues/42"
+area_labels: []                 # list — area:* labels inferred from Files list against allowlist in config
+mirror_sync_state:              # tracks pending syncs; drained at each pass boundary
+  last_body_sync_at: null
+  last_comment_sync_at: null
+  pending_sync_count: 0
+overlap_report: null            # null | "N conflicts, M adjacencies" | "clean" — set by Phase 1 cross-plan discovery
 ---
 ```
+
+The six mirror fields (`plan_storage`, `issue_number`, `issue_url`, `area_labels`, `mirror_sync_state`, `overlap_report`) are populated only when `.forge/config.json` has `plan_storage: github-issue`. Absence of the config = `plan_storage: none` and these fields stay at their defaults (the mirror is a no-op for the run). See `references/issue-mirror.md` for the config schema + sync cadence + retry queue; `references/cross-plan-discovery.md` for the algorithm that populates `overlap_report`. Mirror failures don't introduce new status values — they're surfaced via `mirror_sync_state.pending_sync_count > 0` and the retry queue.
 
 ### Status values
 
