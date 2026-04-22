@@ -431,7 +431,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a` — doc change, dogfood on next run.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:36:00Z, finished=2026-04-22T09:38:30Z, actual_seconds=150
   - refinement:
@@ -452,6 +452,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §9 stays mandatory — issue creation is Phase 1's entry to the mirror. (actual=6s, est=6s)
 > **implementation:** Edited `skills/forge/references/planning.md` — inserted three new sub-steps between step 6 (self-check) and step 7 (compute estimate): 6.5 (area label derivation, gated on config + `plan_storage: github-issue`), 6.75 (gh issue create, with fallback to pending-sync.jsonl on failure), 6.8 (first "awaiting review" comment post). **Bonus scope:** rewrote step 8 to drop the plan commit (plan file is under `.forge/` which is gitignored by §1 — the former `git add .forge/plans/.../iteration-N.md` is a no-op against the gitignore); updated step 8's user-facing print to show root path + optional Mirror URL line + optional Worktree line. This bonus was necessary — my original §9 plan said "step 8 commit format unchanged" but under the new layout the commit literally can't happen. Caught during execution, noted here so refinement can incorporate this rule in future iterations. Requirements walkthrough: ✓ (a)/(b)/(c) — steps 6.5/6.75/6.8 present and gated correctly; ✓ (d) all new steps no-op on `plan_storage: none`; ✓ (e) gh failure handling — create failure queues + falls through; (f) step 8 commit format requirement couldn't be preserved literally but intent — "commit on feature branch" — no longer applies to plan file. Verification: `grep -nE "^(6\.5|6\.75|6\.8)\."` returns 3 matches ✓.
 > **timing:** started=2026-04-22T09:36:00Z, finished=2026-04-22T09:38:30Z, actual=150s. Est was 240s → ratio 0.63.
+> **refined:** Re-read planning.md steps 6.5/6.75/6.8 + rewritten step 8. Step 6.5 references issue-mirror.md area derivation spec correctly. Step 6.75 `gh issue create` flags match issue-mirror.md issue-creation template. Step 6.8 first-comment text matches the cadence table in issue-mirror.md. Step 8's print now includes optional Mirror line and (correctly) drops Branch/Base/Worktree under `--in-place`. No polish needed.
 
 ### 10. Wire cross-plan discovery into planning.md — 4 min — 🔲
 - **Files**: `skills/forge/references/planning.md`
