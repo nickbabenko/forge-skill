@@ -395,7 +395,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Mentally walk through the overlap scoring with two synthetic issues — confirm the Conflict vs Adjacent classification produces the expected result.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:32:00Z, finished=2026-04-22T09:35:00Z, actual_seconds=180
   - refinement:
@@ -415,6 +415,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §8 stays mandatory — the coordination-layer feature user explicitly added. (actual=6s, est=6s)
 > **implementation:** Created `skills/forge/references/cross-plan-discovery.md` with overview paragraph + 6 top-level sections: `## Query` (exact `gh issue list` command + field descriptions), `## Algorithm` (6-step spec — parse state comment, extract Files list, extract area labels, compute overlaps with `ignore_overlap_paths`, classify via `Conflict` if file overlap else `Adjacent` if ≥2 shared areas, render), `## Output format` (with/without-overlap markdown templates), `## Frontmatter summary` (`clean` vs `"N conflicts, M adjacencies"` forms), `## Failure handling` (5 failure modes — gh-unavailable, rate-limit, no-state-comments, parse-errors; all non-blocking), `## When it runs` (called from planning.md step 6.9, posts as second comment on new issue when mirror on, no-op when off). Requirements walkthrough: ✓ (a) file exists; ✓ (b) exact gh query + JSON fields; ✓ (c) algorithmic spec with all pieces; ✓ (d) output format with both subsections + no-overlap fallback; ✓ (e) failure mode (gh fails → stub, don't block); ✓ (f) called from planning.md step 6.9 documented. Verification: `test -f` ✓ + `grep -cE "^## "` returns 9 (≥3) ✓.
 > **timing:** started=2026-04-22T09:32:00Z, finished=2026-04-22T09:35:00Z, actual=180s. Est was 240s → ratio 0.75.
+> **refined:** Re-read cross-plan-discovery.md. Algorithm references `ignore_overlap_paths` (matches issue-mirror.md config schema), state-comment regex matches issue-mirror.md format, "called from planning.md step 6.9" matches §10's wiring. Output format with `### Conflicts` + `### Adjacent work` subsections matches §10's rendered-body text. No polish needed.
 
 ### 9. Wire issue creation + area labels into planning.md — 4 min — 🔲
 - **Files**: `skills/forge/references/planning.md`
