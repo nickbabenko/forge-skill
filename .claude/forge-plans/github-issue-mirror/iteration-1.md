@@ -570,7 +570,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "^(#+ )(GitHub issue mirroring|Cross-plan discovery|Multi-user)" README.md` returns ≥2 heading matches; `grep -n "\.forge/config\.json" README.md` returns a match.
 - **Manual validation**: Read the README front-to-back — confirm the install story still works (plugin install + /forge), and the new sections fit the existing tone.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -578,7 +578,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:45:15Z, finished=2026-04-22T08:46:00Z, actual_seconds=45
-    - requirements: started=null, finished=null, actual_seconds=null
+    - requirements: started=2026-04-22T09:02:20Z, finished=2026-04-22T09:03:20Z, actual_seconds=60
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=180s · actual=null · ratio=null
@@ -587,6 +587,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **organise:** §15 stays at position 15 — README is the user-facing entry, documented after all internal behaviour is specced (so the README can describe reality, not aspirations). Natural "docs at the end" position. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. User-facing docs lagging behind shipped behaviour creates onboarding friction + false expectations. Every behaviour section (§1–§14) has a README implication. Not optional. (actual=12s, est=15s)
 > **fact-check:** Read README.md structure — 12 top-level sections (## Install :14 through ## License :275). §15's new "GitHub issue mirroring" + "Cross-plan discovery" + optionally "Multi-user setup" subsections position cleanly — natural slot is between "## Plan files in your repo" (:236) and "## Plugin structure" (:248), OR as subsections under a new "## Integrations" parent. No existing "## GitHub" or "## Cross-plan" sections to conflict with. No drift. (actual=45s, est=120s)
+> **requirements:** §15 has 5 concrete requirements: (a) README explains `.forge/` is always-gitignored root state; (b) new "GitHub issue mirroring" subsection covering config location, schema example, what syncs, when, failure behaviour; (c) "Cross-plan discovery" paragraph explaining overlap report at awaiting_review gate; (d) realistic `.forge/config.json` example with `plan_storage`, `issue.labels.base/areas`, `issue.area_inference`; (e) zero remaining `.claude/forge-plans/` references (covered by §2 but verify post-ship). Files (README.md only) covers. Verification rung = **shell** (grep for headings + config path string) — exercises (b)/(c) heading presence + (d) path presence. (a)/(e) via manual validation. No new requirements. (actual=60s, est=90s)
 
 ### 16. Add `## Summary` block to plan schema + planning — 4 min — 🔲
 - **Files**: `skills/forge/references/plan-schema.md`, `skills/forge/references/planning.md`
