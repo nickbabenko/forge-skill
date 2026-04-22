@@ -25,7 +25,7 @@ Turn a free-form brief into a stable identifier, a dedicated git worktree, a des
    - "Rename useDraftSave to useAutosaveLegacy across admin" → `rename-usedraftsave`
    - "Migrate the auth middleware off cookies" → `auth-middleware-migration`
 
-2. **Detect iteration number.** Scan for an existing plan under this slug — first in `.claude/worktrees/<slug>/.claude/forge-plans/<slug>/` (the worktree-default case), then in `.claude/forge-plans/<slug>/` (the `--in-place` case). If found, read the highest `iteration-N.md` and use `N+1`. Otherwise `N=1`.
+2. **Detect iteration number.** Scan for an existing plan under this slug — first in `.claude/worktrees/<slug>/.forge/plans/<slug>/` (the worktree-default case), then in `.forge/plans/<slug>/` (the `--in-place` case). If found, read the highest `iteration-N.md` and use `N+1`. Otherwise `N=1`.
 
    If a worktree already exists at `.claude/worktrees/<slug>/` for this slug but no plan is inside it, that's stale state from a prior aborted run — pause and ask the user whether to reuse or discard. Do not silently overwrite.
 
@@ -63,9 +63,9 @@ Turn a free-form brief into a stable identifier, a dedicated git worktree, a des
 
 7. **Create plan directory + write skeleton.** Inside the worktree (or at root if `--in-place`):
    ```
-   mkdir -p .claude/forge-plans/<slug>
+   mkdir -p .forge/plans/<slug>
    ```
-   Write `.claude/forge-plans/<slug>/iteration-<N>.md` with frontmatter only (see `plan-schema.md`). Body is empty for now — Phase 1 fills it.
+   Write `.forge/plans/<slug>/iteration-<N>.md` with frontmatter only (see `plan-schema.md`). Body is empty for now — Phase 1 fills it.
 
 8. **Initial frontmatter values:**
    ```yaml
@@ -114,7 +114,7 @@ Turn a free-form brief into a stable identifier, a dedicated git worktree, a des
 
 9. **Commit the skeleton.** Still inside the worktree (or at root if `--in-place`):
    ```
-   git add .claude/forge-plans/<slug>/iteration-<N>.md
+   git add .forge/plans/<slug>/iteration-<N>.md
    git commit -m "forge: intake <slug> iter <N>"
    ```
    This plants the first commit on `forge/<slug>`. From this point, every plan edit and every code change lives on the feature branch — the base branch stays untouched until the user merges.
@@ -123,7 +123,7 @@ Turn a free-form brief into a stable identifier, a dedicated git worktree, a des
 
 ## Output
 
-- A skeleton plan file at `<worktree>/.claude/forge-plans/<slug>/iteration-<N>.md` (or at the root when `--in-place`).
+- A skeleton plan file at `<worktree>/.forge/plans/<slug>/iteration-<N>.md` (or at the root when `--in-place`).
 - A git worktree at `.claude/worktrees/<slug>/` on branch `forge/<slug>` (skipped when `--in-place`).
 - Slug, iteration number, worktree path, and base branch passed forward in conversation context.
 

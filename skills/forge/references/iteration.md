@@ -24,7 +24,7 @@ The feedback is treated like a mini-brief, but with the prior iteration's resear
 
   In-flight feedback? Use the pause + edit flow instead:
     1. /forge pause   — halts the active loop
-    2. Edit .claude/forge-plans/<slug>/iteration-<N>.md directly
+    2. Edit .forge/plans/<slug>/iteration-<N>.md directly
        - Add requirements to un-done sections
        - Add new sections for redo work
        - Flip a completed section's [x] initial to [ ] if you want it re-run (you'll need to manually revert the prior change first)
@@ -40,8 +40,8 @@ The feedback is treated like a mini-brief, but with the prior iteration's resear
 ## Steps (only run if precondition passes)
 
 1. Find the most recent `iteration-<N>.md` for the active plan. Search order:
-   - Every worktree: `.claude/worktrees/*/.claude/forge-plans/<slug>/iteration-*.md`.
-   - Root (for `--in-place` plans): `.claude/forge-plans/<slug>/iteration-*.md`.
+   - Every worktree: `.claude/worktrees/*/.forge/plans/<slug>/iteration-*.md`.
+   - Root (for `--in-place` plans): `.forge/plans/<slug>/iteration-*.md`.
 
    If multiple plans exist, ask the user which slug.
 
@@ -49,7 +49,7 @@ The feedback is treated like a mini-brief, but with the prior iteration's resear
    - If the worktree directory still exists: `cd <worktree_path>`. Every subsequent step in this iteration runs inside it, on the existing `forge/<slug>` branch (which continues to accumulate commits across iterations).
    - If the worktree was removed but the branch still exists: recreate with `git worktree add <worktree_path> forge/<slug>` from the root.
    - If both the worktree and the branch are gone (post-merge cleanup): treat this as a new plan. Re-cut from `base_branch` — run the Phase 0 worktree-creation step with a fresh branch (`forge/<slug>-iter<N+1>` if `forge/<slug>` collides), copy forward the prior iteration's `# Research notes`, and continue.
-3. Create `iteration-<N+1>.md` inside the worktree's `.claude/forge-plans/<slug>/` directory. Copy the prior file's `# Research notes` section forward (it's still useful).
+3. Create `iteration-<N+1>.md` inside the worktree's `.forge/plans/<slug>/` directory. Copy the prior file's `# Research notes` section forward (it's still useful).
 4. Frontmatter for the new iteration — carry forward the worktree fields from iteration N:
    ```yaml
    iteration: <N+1>

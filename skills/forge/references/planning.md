@@ -89,13 +89,13 @@ Phase 1 runs inside the worktree Phase 0 created (`.claude/worktrees/<slug>/`, o
    ```
    Then commit the plan body so the feature branch has a reviewable artefact:
    ```
-   git add .claude/forge-plans/<slug>/iteration-<N>.md
+   git add .forge/plans/<slug>/iteration-<N>.md
    git commit -m "forge: plan <slug> iter <N>"
    ```
 
    Print to user:
    ```
-   ✓ Plan ready: <worktree_path>/.claude/forge-plans/<slug>/iteration-<N>.md
+   ✓ Plan ready: <worktree_path>/.forge/plans/<slug>/iteration-<N>.md
      Branch: forge/<slug>   Base: <base_branch>
      <total_sections> sections
      AI work: ~<ai_subtotal>min (planning <p> · refinement <r> · execution <e>)

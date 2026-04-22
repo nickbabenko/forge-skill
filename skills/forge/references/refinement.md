@@ -111,7 +111,7 @@ This command runs **organise and prioritise together in one iteration** (for pla
    - Tick `[x] organise` and `[x] prioritise` on this section.
 10. **Commit once for the chunk:**
     ```
-    git add .claude/forge-plans/<slug>/ && git commit -m "forge: refine <slug> [organise+prioritise] (<N> sections)"
+    git add .forge/plans/<slug>/ && git commit -m "forge: refine <slug> [organise+prioritise] (<N> sections)"
     ```
 11. **Exit.** The next 1m tick of this loop fires a fresh iteration; if all boxes are now ticked it'll exit immediately (no-op). After enough no-ops the loop driver stops, and the outer skill moves on to `Skill(loop, "1m /forge refine-step")`.
 
@@ -154,7 +154,7 @@ Handles **per-section passes only**: fact-check, requirements, and critique (for
 6. Tick the `[<pass>]` checkbox for this section.
 7. Commit:
    ```
-   git add .claude/forge-plans/<slug>/ && git commit -m "forge: refine <slug> §<n> [<pass>]"
+   git add .forge/plans/<slug>/ && git commit -m "forge: refine <slug> §<n> [<pass>]"
    ```
 #### Step 3 — exit
 

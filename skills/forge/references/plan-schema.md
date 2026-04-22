@@ -1,6 +1,6 @@
 # Plan markdown schema
 
-Every plan file lives at `.claude/forge-plans/<slug>/iteration-<N>.md` and follows this exact shape. The frontmatter is parsed by the skill on every loop iteration — keep it valid YAML.
+Every plan file lives at `.forge/plans/<slug>/iteration-<N>.md` and follows this exact shape. The frontmatter is parsed by the skill on every loop iteration — keep it valid YAML.
 
 ## Frontmatter
 

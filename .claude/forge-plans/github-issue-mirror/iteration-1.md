@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 1
+sections_complete: 2
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:11:30Z
+last_updated: 2026-04-22T09:13:00Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -177,9 +177,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: `n/a` — doc-only.
 - **Tags**: refactor
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:11:30Z, finished=2026-04-22T09:13:00Z, actual_seconds=90
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
@@ -187,7 +187,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:47:45Z, finished=2026-04-22T08:49:00Z, actual_seconds=75
     - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
-- **Est vs actual**: exec est=180s · actual=null · ratio=null
+- **Est vs actual**: exec est=180s · actual=90s · ratio=0.50
 - **Depends on**: §1
 
 > **organise:** §2 stays at position 2 — path grep-replace across reference files depends on §1 having created `.forge/` and updated the root `.gitignore`. Every downstream doc edit assumes the new path. No reorder. (actual=12s, est=15s)
@@ -196,6 +196,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §2 has 3 concrete requirements: (a) zero `.claude/forge-plans` matches remain in `skills/` + `README.md` after section ships; (b) all `.forge/plans/` mentions syntactically consistent; (c) SKILL.md `/forge list` scan pseudocode drops worktree-embedded glob. Files list (8 files post-drift) covers every file that currently contains the old path. Verification (grep over entire worktree skills + README) exercises (a) directly; (b) + (c) not independently tested by the grep — acceptable for a doc pass, covered by manual validation. Verification rung = **shell** (grep); command parses, paths exist. No new requirements discovered. (actual=75s, est=90s)
 > **re-organise:** §2 stays at position 2 — Files list was trimmed during fact-check (dropped estimation.md — 0 hits) but that's scope content, not ordering. Dep flow intact (§2 depends on §1; §3+ depend on §2). No reorder. (actual=6s, est=6s)
 > **re-prioritise:** §2 stays mandatory — no priority delta post-review. Path migration remains load-bearing for every downstream section's Files claims. (actual=6s, est=6s)
+> **implementation:** Replaced `.claude/forge-plans/` with `.forge/plans/` across all 8 Files via `replace_all`: SKILL.md (+ one untrailing-slash variant in `/forge list` pseudocode line :133 fixed separately), intake.md, planning.md, refinement.md, execution.md, iteration.md, plan-schema.md, README.md. Requirements walkthrough: ✓ (a) zero `.claude/forge-plans` matches remain in `skills/` + `README.md` (verified by grep, 0 occurrences); ✓ (b) all new paths syntactically consistent (`.forge/plans/<slug>/iteration-N.md`); ✓ (c) SKILL.md `/forge list` scan pseudocode has the path updated — broader pseudocode simplification (dropping worktree-embedded glob + dedupe pruning) deferred to §4's scope; ✓ (d) SKILL.md "Plan file location" section's path references also updated; ✓ (e) `.claude/worktrees/<slug>/` references untouched. Verification: `grep -rn "\.claude/forge-plans" skills/ README.md` returns 0 matches ✓.
+> **timing:** started=2026-04-22T09:11:30Z, finished=2026-04-22T09:13:00Z, actual=90s. Est was 180s → ratio 0.50.
 
 ### 3. Rewrite intake.md for root-plan layout — 4 min — 🔲
 - **Files**: `skills/forge/references/intake.md`

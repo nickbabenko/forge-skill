@@ -1,6 +1,6 @@
 ---
 name: forge
-description: Brief → researched plan → multi-pass refinement → section-by-section execution. Drives /loop autonomously, tracks progress in .claude/forge-plans/<slug>/iteration-N.md, with upfront time estimates as loops × seconds-per-loop.
+description: Brief → researched plan → multi-pass refinement → section-by-section execution. Drives /loop autonomously, tracks progress in .forge/plans/<slug>/iteration-N.md, with upfront time estimates as loops × seconds-per-loop.
 user_invocable: true
 args:
   - name: brief
@@ -65,9 +65,9 @@ Passes are **fixed**. There is no `review_passes_target` knob. Skipping passes i
 
 ## Plan file location
 
-Default (worktree mode): `<worktree_path>/.claude/forge-plans/<slug>/iteration-<N>.md`, where `<worktree_path>` is `.claude/worktrees/<slug>/` relative to the root repo. From inside the worktree the plan resolves as `.claude/forge-plans/<slug>/iteration-<N>.md`.
+Default (worktree mode): `<worktree_path>/.forge/plans/<slug>/iteration-<N>.md`, where `<worktree_path>` is `.claude/worktrees/<slug>/` relative to the root repo. From inside the worktree the plan resolves as `.forge/plans/<slug>/iteration-<N>.md`.
 
-Under `--in-place`: `.claude/forge-plans/<slug>/iteration-<N>.md` at the root of the active project directory.
+Under `--in-place`: `.forge/plans/<slug>/iteration-<N>.md` at the root of the active project directory.
 
 Always read the plan file fresh at the start of every loop iteration — never rely on prior context.
 
@@ -75,8 +75,8 @@ Always read the plan file fresh at the start of every loop iteration — never r
 
 `/forge list` assembles rows from two sources:
 
-1. **All forge worktrees** under the root repo: `.claude/worktrees/*/.claude/forge-plans/*/iteration-*.md`. Each worktree typically contains one slug's plan (the slug the worktree was created for), but the scan is generic.
-2. **Root plans** (under `--in-place`): `.claude/forge-plans/*/iteration-*.md` at the root.
+1. **All forge worktrees** under the root repo: `.claude/worktrees/*/.forge/plans/*/iteration-*.md`. Each worktree typically contains one slug's plan (the slug the worktree was created for), but the scan is generic.
+2. **Root plans** (under `--in-place`): `.forge/plans/*/iteration-*.md` at the root.
 
 Rows are de-duplicated by `(slug, iteration)` — if the same iteration somehow exists in both places, the worktree copy wins (it's the live one). For each slug it picks the latest iteration (highest N), reads the frontmatter, and prints a single row. Output format:
 
@@ -89,7 +89,7 @@ tab-bar-navigation     2     failed             7/12     3h ago   ← §8 verifi
 ```
 
 Columns:
-- **slug** — directory name under `.claude/forge-plans/`.
+- **slug** — directory name under `.forge/plans/`.
 - **iter** — highest iteration number for that slug.
 - **status** — from frontmatter (`planning`, `awaiting_review`, `refining`, `executing`, `complete`, `paused`, `failed`).
 - **progress** — `sections_complete / total_sections`.
@@ -129,8 +129,8 @@ def scan(root_glob, source_label):
           row.note = find_failed_section(latest).failure
         seen[key] = row
 
-scan(Path('.claude/worktrees').glob('*/.claude/forge-plans/*'), 'worktree')
-scan(Path('.claude/forge-plans').glob('*'),                     'root')
+scan(Path('.claude/worktrees').glob('*/.forge/plans/*'), 'worktree')
+scan(Path('.forge/plans').glob('*'),                     'root')
 emit_sorted(seen.values(), key='last_updated', desc=True)
 ```
 
@@ -143,7 +143,7 @@ Feedback often arrives mid-run — you notice a section is wrong, a requirement 
 The in-flight adjustment pattern:
 
 1. **`/forge pause`** — halts the active loop. In-flight iterations finish their current tick, then subsequent ticks exit.
-2. **Edit `.claude/forge-plans/<slug>/iteration-<N>.md` directly**. Options depending on what the feedback targets:
+2. **Edit `.forge/plans/<slug>/iteration-<N>.md` directly**. Options depending on what the feedback targets:
 
    | Feedback target | Edit |
    | --- | --- |
@@ -173,7 +173,7 @@ Every `/forge` run happens on a dedicated git worktree on branch `forge/<slug>`,
    ```
    git worktree add -b forge/<slug> .claude/worktrees/<slug> <base_branch>
    ```
-3. `mkdir -p .claude/forge-plans/<slug>` inside the worktree, write the skeleton, commit: `forge: intake <slug> iter <N>`.
+3. `mkdir -p .forge/plans/<slug>` inside the worktree, write the skeleton, commit: `forge: intake <slug> iter <N>`.
 4. All further tool calls in this run route into the worktree.
 
 Frontmatter records the decision so downstream phases know what to do:
@@ -187,7 +187,7 @@ base_branch: main          # whatever was detected
 
 **During the run:**
 - Plan edits, refinement commits, and execution commits all land on `forge/<slug>`.
-- Each phase reads the plan fresh from `<worktree>/.claude/forge-plans/<slug>/iteration-<N>.md`.
+- Each phase reads the plan fresh from `<worktree>/.forge/plans/<slug>/iteration-<N>.md`.
 - `/forge list` from anywhere under the root shows every slug's current status by scanning the worktrees tree plus the root (for in-place plans).
 - **Changes shipped** in the Review runs `git log --stat <base_branch>..HEAD` — the whole feature branch, which is exactly what the user will get on merge. No `--grep` filter needed since every commit on this branch is forge output.
 
@@ -214,7 +214,7 @@ Escape hatch for users who are already on a throwaway branch and find worktree i
 
 Effect:
 - No worktree is created; `worktree_enabled: false`, other worktree fields `null`.
-- The plan lives at `.claude/forge-plans/<slug>/iteration-<N>.md` at the root.
+- The plan lives at `.forge/plans/<slug>/iteration-<N>.md` at the root.
 - All commits (intake, plan, refinement, execution) go to whatever branch was checked out when `/forge` ran.
 - **Changes shipped** uses the original grep-based range: `git log --stat --grep='^forge: <slug> '`.
 - No merge/discard banner at exit — the commits are already on the branch the user asked to be on.
@@ -335,7 +335,7 @@ Test-as-verification guardrails (from `verification-modes.md`): use existing tes
 | --- | --- |
 | Start a new task | `/forge "<brief>"` (add `--in-place` to skip worktree isolation) |
 | Plan looks good, run it | `/forge continue` |
-| Plan needs changes | Edit `<worktree>/.claude/forge-plans/<slug>/iteration-N.md` directly (or the root copy under `--in-place`), then `/forge continue` |
+| Plan needs changes | Edit `<worktree>/.forge/plans/<slug>/iteration-N.md` directly (or the root copy under `--in-place`), then `/forge continue` |
 | Result needs another pass | `/forge iterate "<what to change>"` (re-enters the same worktree on `forge/<slug>`) |
 | Where am I? | `/forge status` |
 | What plans exist? | `/forge list` (add `--resumable` or `--complete` to filter) |

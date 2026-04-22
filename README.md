@@ -4,7 +4,7 @@ A Claude Code skill that runs the full plan-and-ship lifecycle end to end: brief
 
 `forge` codifies a workflow that otherwise gets reinvented every time:
 
-- **One predictable artifact** — `.claude/forge-plans/<slug>/iteration-<N>.md` (inside a dedicated worktree) with frontmatter progress tracking.
+- **One predictable artifact** — `.forge/plans/<slug>/iteration-<N>.md` (inside a dedicated worktree) with frontmatter progress tracking.
 - **Isolated by default** — every run happens on its own worktree + `forge/<slug>` branch cut from your default branch, so plans, refinement, and execution commits all land on an isolated branch until you merge.
 - **Sections sized for one loop iteration** — each section ≤5 min of execution work; a single `/loop` iteration completes it.
 - **Autonomous loop driver** — you invoke `/forge` once; it runs plan → refine → execute via the `/loop` skill, pausing only at gates worth your attention.
@@ -58,7 +58,7 @@ Forge is distributed as a Claude Code plugin. Inside Claude Code:
 ### Phase 0 — Intake (seconds)
 
 - Turns your brief into a kebab-case slug.
-- Creates `.claude/forge-plans/<slug>/iteration-<N>.md` with frontmatter only.
+- Creates `.forge/plans/<slug>/iteration-<N>.md` with frontmatter only.
 - Detects signals (ui, backend, infra, refactor, bugfix) and complexity (low/normal/high).
 
 ### Phase 1 — Planning (~30–90 min)
@@ -110,7 +110,7 @@ If any requirement fails or verification errors: ticks `[!] failed`, writes a `f
 
 ## The plan file
 
-Everything forge does is mediated by `.claude/forge-plans/<slug>/iteration-<N>.md`. Read this file to see exactly where a plan is in its lifecycle. Schema summary:
+Everything forge does is mediated by `.forge/plans/<slug>/iteration-<N>.md`. Read this file to see exactly where a plan is in its lifecycle. Schema summary:
 
 ```yaml
 ---
@@ -216,7 +216,7 @@ Forge makes many small commits during a run. To keep the audit trail clean:
 
 - **Stage only files the section touched.** `git add <specific files>`, not `git add -A`.
 - If `git status` at the start of an iteration shows pre-staged files that don't belong, the loop pauses and warns — it will not silently bundle them into a section commit.
-- Refinement commits touch the plan file only (`.claude/forge-plans/<slug>/`). Execution commits touch the plan + the section's source files.
+- Refinement commits touch the plan file only (`.forge/plans/<slug>/`). Execution commits touch the plan + the section's source files.
 - Estimate-revision commits at pass boundaries are separate from section commits, with message `forge: estimate revised after <pass> for <slug>`.
 - Forge never `git push`es — local commits only. You push when you're satisfied.
 
@@ -235,14 +235,14 @@ These are the failure modes observed in prior ad-hoc runs. Each is explicitly pr
 
 ## Plan files in your repo
 
-By default, plan files live at `<worktree>/.claude/forge-plans/<slug>/iteration-<N>.md` inside a dedicated worktree (`.claude/worktrees/<slug>/`) on branch `forge/<slug>`, cut from your default branch. Commits to that branch include the plan file and all source-file changes — so merging `forge/<slug>` brings both into your default branch as durable documentation. Future `git blame` + a read of `iteration-N.md` tells the full story.
+By default, plan files live at `<worktree>/.forge/plans/<slug>/iteration-<N>.md` inside a dedicated worktree (`.claude/worktrees/<slug>/`) on branch `forge/<slug>`, cut from your default branch. Commits to that branch include the plan file and all source-file changes — so merging `forge/<slug>` brings both into your default branch as durable documentation. Future `git blame` + a read of `iteration-N.md` tells the full story.
 
-Under `--in-place`, plan files live at `.claude/forge-plans/<slug>/iteration-<N>.md` at the project root and commit to whatever branch is checked out.
+Under `--in-place`, plan files live at `.forge/plans/<slug>/iteration-<N>.md` at the project root and commit to whatever branch is checked out.
 
 To keep plan files local instead of committing them, add to your project's `.gitignore` (worktree mode still creates them, but git won't track them):
 
 ```
-.claude/forge-plans/
+.forge/plans/
 ```
 
 ## Plugin structure

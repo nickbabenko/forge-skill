@@ -105,7 +105,7 @@ When the last section transitions to done (either `[x] initial` with `refine_pas
 
 Commit the Review separately:
 ```
-git add .claude/forge-plans/<slug>/ && git commit -m "forge: review <slug> iter <N>"
+git add .forge/plans/<slug>/ && git commit -m "forge: review <slug> iter <N>"
 ```
 
 ## Exit
@@ -116,7 +116,7 @@ After writing the Review, print the exit banner. The worktree itself is **not** 
 ```
 ✓ Forge complete: <slug> iteration <N>
   <sections_complete> sections shipped in ~<actual>min (estimate was <est>min) — <ratio>x.
-  Review written to <worktree_path>/.claude/forge-plans/<slug>/iteration-<N>.md → ## Review
+  Review written to <worktree_path>/.forge/plans/<slug>/iteration-<N>.md → ## Review
   Your turn: ~<mv>min of manual validation, <n> checklist items.
 
   Branch: forge/<slug>   Base: <base_branch>   Worktree: <worktree_path>
@@ -131,7 +131,7 @@ After writing the Review, print the exit banner. The worktree itself is **not** 
 ```
 ✓ Forge complete: <slug> iteration <N>
   <sections_complete> sections shipped in ~<actual>min (estimate was <est>min) — <ratio>x.
-  Review written to .claude/forge-plans/<slug>/iteration-<N>.md → ## Review
+  Review written to .forge/plans/<slug>/iteration-<N>.md → ## Review
   Your turn: ~<mv>min of manual validation, <n> checklist items.
 
   When done, fill `actuals.manual_validation_minutes` in frontmatter.
