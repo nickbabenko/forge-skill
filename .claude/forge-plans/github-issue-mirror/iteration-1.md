@@ -367,14 +367,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "^(6\.5|6\.75|6\.8)\." skills/forge/references/planning.md` returns 3 matches, each describing one of the new steps above.
 - **Manual validation**: `n/a` — doc change, dogfood on next run.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:38:45Z, finished=2026-04-22T08:39:30Z, actual_seconds=45
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -383,6 +383,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §9 stays at position 9 — planning.md wiring comes after the mirror reference files (§5, §6, §7) settle. Split from §10 because issue creation + area-label derivation (§9) is a distinct concern from overlap discovery (§10); one sets up identity, the other queries other plans. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. This is the moment the issue is created + tracked in frontmatter — if skipped, no other sync point (refinement, execution, iteration) has an issue to write to. Not optional. (actual=12s, est=15s)
+> **fact-check:** Read planning.md step structure — confirmed: 9 numbered steps (step 1 spawn agents :13 → step 9 stop :110). Inserting new sub-steps 6.5/6.75/6.8 between step 6 (self-check, :63) and step 7 (compute estimate, :74) is structurally coherent. `gh issue create --label` flag confirmed via gh-cli standard invocation. No drift. (actual=45s, est=120s)
 
 ### 10. Wire cross-plan discovery into planning.md — 4 min — 🔲
 - **Files**: `skills/forge/references/planning.md`
