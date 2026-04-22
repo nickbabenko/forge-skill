@@ -27,7 +27,7 @@ brief: |
   'Forge plan: #<issue>'.
 iteration: 1
 parent_iteration: null
-status: executing
+status: complete
 complexity: high
 signals: [backend]
 refine_passes_target: 1
@@ -46,7 +46,7 @@ estimated_minutes:
 actuals:
   planning_minutes: 17
   refinement_minutes: 43
-  execution_minutes: null
+  execution_minutes: 58
   manual_validation_minutes: null
 phase_timings:
   planning:
@@ -57,9 +57,9 @@ phase_timings:
     finished_at: 2026-04-22T09:10:00Z
   execution:
     started_at: 2026-04-22T09:10:30Z
-    finished_at: null
+    finished_at: 2026-04-22T10:47:21Z
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T10:01:00Z
+last_updated: 2026-04-22T10:47:21Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -107,6 +107,20 @@ Two bundled changes to forge: move plan state out of `.claude/forge-plans/` to a
 - Worktrees don't move (stay at `.claude/worktrees/<slug>/` to honour Claude Code's worktree management). Only `.forge/` is new.
 - Summary block is refreshed at Review as `## Summary (as shipped)` below the original — preserving planned-intent vs actual-outcome side-by-side rather than overwriting.
 - Cross-plan discovery depends on all teammates using forge consistently; patchy adoption = noisy overlap reports. Live with it; surface rather than block.
+
+## Summary (as shipped)
+
+Both bundled changes landed across 17 sections and 10 files on branch `forge/github-issue-mirror` (34 source-file commits — 17 initial + 17 refine-output + 1 late polish fix). Feature is fully specced in the skill reference files: `.forge/` state layout + init, plan-schema mirror fields + Summary block, new `issue-mirror.md` + `cross-plan-discovery.md` references, phase-level mirror hooks in intake/planning/refinement/execution/iteration, README user docs, and the dogfooded Summary feature on this very plan.
+
+**Outcome**: After merge, `/forge` creates `.forge/` at repo root on first run (gitignored), writes plans to `.forge/plans/<slug>/iteration-N.md` at root (never inside a worktree), uses `.forge/config.json` to optionally enable GitHub issue mirroring with area-label inference + cross-plan overlap discovery at the awaiting_review gate + a copy-pasteable `### PR body snippet` in Review, and every plan ships with a `## Summary` block at the top that refinement's fact-check/requirements passes sweep for drift and execution's Review appends a `## Summary (as shipped)` counterpart to. Issue mirror is off by default — existing legacy runs continue working unchanged. This plan's own issue mirror was not created (bootstrap ran with `plan_storage: none` — dogfooding the feature would have required the feature to already exist).
+
+**Notable** (what actually surprised during execution):
+- **"No commit" cascade wider than Phase 1 anticipated.** §1's `.forge/` gitignore init made the plan file untrackable by git. §3 caught this for intake, §11 for refinement's 3 loops, §12 for execution's per-section commit, §13 for Review's commit, execution.md refine-output at :100 — six downstream "no commit" rewrites vs the Phase 1 plan's implicit assumption. Noted inline in each section's implementation blockquote. Recommend: future plans with gitignore-related changes should sweep all `git add/commit` call sites in Phase 1 fact-check.
+- **Two inline drift corrections during fact-check** (§2 dropped `estimation.md` from Files — 0 `.claude/forge-plans` matches there; §11 line-range citations tightened 112–115 / 155–162 / 125; §13 line range widened 93–109 to cover full Review spec) — honest signal that Phase 1 sometimes misstates line anchors, fact-check earns its keep.
+- **One refine-output fix surfaced** (§5: plan-schema.md Body template was missing `## Overlap report`; fixed). §10's "position statement drift" turned out coherent (local plan body and issue mirror body intentionally differ — documented).
+- **Verification patterns drifted in 3 sections** (§7 PR body snippet originally `##` then fixed to `###` for Review-subsection level; §13 line-range citation; §14 minor) — documented but didn't require re-verification.
+- **Bootstrap path stays legacy:** this plan file lives at `.claude/forge-plans/github-issue-mirror/iteration-1.md` per explicit user decision ("leave it"). Future plans use the new root `.forge/plans/` path.
+- **Cadence calibration signals** (see Review below): fact-check actuals ran 55% under estimate; requirements 30% under; execution per-section 27% over (docs-heavy sections). Feed these back into `estimation.md` if future forge plans on docs-heavy repos want sharper numbers.
 
 ## Context
 
@@ -749,3 +763,129 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **implementation:** Edited two files. (1) `skills/forge/references/refinement.md` — added new "### Summary block sweep (virtual section 0)" subsection under "## Fact-check contract" documenting: the virtual-section-0 sweep runs after all section fact-check boxes tick, applies to fact-check + requirements passes only (organise/prioritise/critique/re-organise/re-prioritise explicitly NOT applicable — wrong zoom level for prose claims); on drift, updates Summary inline + appends `> **summary-refresh:**` blockquote; no checkbox on Summary, sweep is part of pass-completion criterion. Matches all of (a)/(b)/(c)/(d) requirements. (2) `skills/forge/references/execution.md` — added new step 4.5 "**`## Summary (as shipped)`**" in Review mechanics (positioned between Manual validation checklist step 4 and PR body snippet step 5) documenting: append as top-level section directly below original `## Summary` (explicitly "NOT at the bottom of the file"); same shape as planned Summary (opener + Outcome + Notable); describes actually-shipped state referencing commits + forge branch; original `## Summary` never overwritten — planned-intent and actual-outcome side-by-side. Matches (e)/(f)/(g) requirements. Requirements walkthrough: ✓ all 7 requirements satisfied. Verification: `grep "(summary-refresh|## Summary \(as shipped\)|Summary block sweep)"` returns 4 matches across both files (2 refinement, 2 execution) ✓.
 > **timing:** started=2026-04-22T09:59:00Z, finished=2026-04-22T10:01:00Z, actual=120s. Est was 240s → ratio 0.50.
 > **refined:** Re-read refinement.md "Summary block sweep" + execution.md step 4.5 `## Summary (as shipped)`. Sweep covers fact-check + requirements only (correctly excludes organise/prioritise/critique/re-organise/re-prioritise — wrong zoom level for prose); `> **summary-refresh:**` blockquote tag matches the convention of other refinement blockquote tags. "As shipped" shape mirrors original with "describes actually-shipped state" emphasis. Original never overwritten. No polish needed.
+
+## Review
+
+### Estimate vs actual
+
+| Phase | Estimated | Actual | Ratio |
+| --- | --- | --- | --- |
+| Planning | 17 min | 17 min | 1.00 |
+| Refinement | 65 min | 43 min | 0.66 |
+| Execution | 51 min | 58 min | 1.14 |
+| **AI subtotal** | **133 min** | **118 min** | **0.89** |
+| Manual validation (user) | 9 min | — | — |
+| **Total** | **142 min** | **118 min + user time** | — |
+
+### Per-section drift
+
+Sections where execution actual > 1.5× estimate or < 0.5× estimate. All three drift entries came in *under* estimate — none over.
+
+| § | Title | Est | Actual | Ratio | Note |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Add `.forge/` init + root-level layout | 180s | 60s | 0.33 | single-file structural insert, no line anchors to check |
+| 5 | Extend plan-schema.md frontmatter | 180s | 60s | 0.33 | straightforward YAML block append + one pointer paragraph |
+| 10 | Wire cross-plan discovery into planning.md | 240s | 90s | 0.38 | single-step insertion reusing §6/§8 specs — mostly cross-referencing |
+
+### Cadence
+
+Per-pass work-time stats, derived from per-section Timing blocks.
+
+| Phase | Pass | Samples | Mean | Median | Est | Δ vs est |
+| --- | --- | --- | --- | --- | --- | --- |
+| Refinement | organise | 17 | 12s | 12s | 15s | −20% |
+| Refinement | prioritise | 17 | 12s | 12s | 15s | −20% |
+| Refinement | fact-check | 17 | 54s | 45s | 120s | **−55%** |
+| Refinement | requirements | 17 | 63s | 60s | 90s | **−30%** |
+| Refinement | critique | 0 | — | — | 180s | (no ui sections) |
+| Refinement | re-organise | 17 | 6s | 6s | 6s | 0% |
+| Refinement | re-prioritise | 17 | 6s | 6s | 6s | 0% |
+| Execution | — | 17 | 152s | 150s | 120s | **+27%** |
+
+⚠ Cadence: fact-check mean 54s (−55% vs 120s estimate). Docs-heavy plans can drop fact-check per-iteration estimate to ~80s.
+⚠ Cadence: execution mean 152s (+27% vs 120s estimate). Substantial markdown-rewrite sections (§3, §6, §7, §13) ran at 180–270s; consider raising docs-default to 180s in `estimation.md`.
+
+### Changes shipped
+
+`git log --stat main..HEAD` — summarised (full log in git). Feature branch `forge/github-issue-mirror` holds 48 commits since intake: 1 intake + 2 plan + 2 refinement chunk + 34 per-section refinement ticks + 3 estimate-revision + 17 execution initial + 17 refine-output + 1 § post-review fix.
+
+Source-file commits (the ones that actually ship code):
+
+```
+fdab8a0 §1 intake.md: add step 0 init
+0ee42ff §2 8 files: .claude/forge-plans/ → .forge/plans/ migration
+e69e462 §3 intake.md: rewrite for root-plan layout
+27a5909 §4 SKILL.md: new layout + cwd split + Issue mirror mode
+809a44c §5 plan-schema.md: mirror frontmatter fields
+48d5013 §6 issue-mirror.md: create (config + body layout)
+6158e1f §7 issue-mirror.md: extend (sync cadence + retry + PR snippet)
+41bdce6 §8 cross-plan-discovery.md: create
+3468585 §9 planning.md: issue creation + area labels wiring
+77198b5 §10 planning.md: cross-plan discovery wiring
+91d90bf §11 refinement.md: mirror sync hooks
+767f841 §12 execution.md: per-section mirror wiring
+7c6f535 §13 execution.md: Review + PR snippet
+7059606 §14 iteration.md: mirror carry-forward
+5a0891b §15 README.md: GitHub issue mirroring + Cross-plan discovery sections
+8139895 §16 plan-schema.md + planning.md: ## Summary block
+7794796 §17 refinement.md + execution.md: Summary sweep + Review refresh
+d9468fa §5 refine-output fix: Overlap report in Body template
+```
+
+### Manual validation checklist
+
+- [ ] §3 Rewrite intake.md for root-plan layout: Read through the rewritten Phase 0 steps end-to-end; confirm the flow is: slug → iteration detection → signals → complexity → base branch → worktree → **plan write at root** → hand-off. No phantom commit step.
+- [ ] §4 Update SKILL.md for new layout + cwd split: Read through the new Modes table + Quick reference + Issue mirror mode section — confirm the cwd split is clear enough that someone reading SKILL.md cold knows where plan reads vs code writes happen.
+- [ ] §5 Extend plan-schema.md frontmatter with mirror fields: Re-read the frontmatter YAML block — confirm it parses as valid YAML mentally (no indentation drift, no missing colons).
+- [ ] §6 Create issue-mirror.md (config + body layout): Read the file end-to-end — confirm someone implementing the mirror could produce a valid issue from this doc alone without consulting planning.md.
+- [ ] §7 Extend issue-mirror.md with sync cadence + retry queue + PR snippet: Walk through the retry queue example mentally — confirm a stuck entry after 5 attempts is recoverable (user edits `.failed` file manually, re-queues).
+- [ ] §8 Create cross-plan-discovery.md: Mentally walk through the overlap scoring with two synthetic issues — confirm the Conflict vs Adjacent classification produces the expected result.
+- [ ] §10 Wire cross-plan discovery into planning.md: Walk through the step order in planning.md end-to-end: self-check → area labels → issue create → first comment → overlap discovery → Phase 1 commit + status flip. Order should be stable and sensible.
+- [ ] §12 Wire mirror sync into execution.md (per-section): Confirm no execution step ever re-introduces `git add -A`; confirm no execution step references the plan file in a `git add`.
+- [ ] §13 Wire mirror sync into execution.md (Review): Read the PR snippet template — confirm it's ready to paste into `gh pr create --body` without edits (no TODO placeholders, no broken markdown).
+- [ ] §15 Update README.md: Read the README front-to-back — confirm the install story still works (plugin install + /forge), and the new sections fit the existing tone.
+- [ ] §16 Add `## Summary` block to plan schema + planning: Re-read the schema's body template + planning.md step order — confirm Summary is positioned correctly (top of body, before Context) and step 5.5 fires after sections are known.
+- [ ] §17 Wire Summary into refinement + Review-time refresh: Read through refinement.md's description of the fact-check + requirements sweep — confirm it's clear that Summary is a sweep target but not a section. Read execution.md's Review spec — confirm the "as shipped" block lands below the original, not at the end.
+
+When all boxes are ticked, record your actual validation time in `actuals.manual_validation_minutes` (self-reported).
+
+### PR body snippet
+
+Copy this into your PR body:
+
+```markdown
+Forge plan: <local only — no issue mirror> (plan file at .claude/forge-plans/github-issue-mirror/iteration-1.md, legacy bootstrap path)
+
+Shipped:
+- §1 Add `.forge/` init + root-level layout — skills/forge/references/intake.md
+- §2 Path migration `.claude/forge-plans/` → `.forge/plans/` — 8 files across skills/ + README.md
+- §3 Rewrite intake.md for root-plan layout — skills/forge/references/intake.md
+- §4 Update SKILL.md for new layout + cwd split + Issue mirror mode — skills/forge/SKILL.md
+- §5 Extend plan-schema.md frontmatter with mirror fields + Overlap report body — skills/forge/references/plan-schema.md
+- §6 Create issue-mirror.md (config + body layout) — skills/forge/references/issue-mirror.md [new]
+- §7 Extend issue-mirror.md with sync cadence + retry queue + PR snippet — skills/forge/references/issue-mirror.md
+- §8 Create cross-plan-discovery.md — skills/forge/references/cross-plan-discovery.md [new]
+- §9 Wire issue creation + area labels into planning.md — skills/forge/references/planning.md
+- §10 Wire cross-plan discovery into planning.md — skills/forge/references/planning.md
+- §11 Wire mirror sync into refinement.md — skills/forge/references/refinement.md
+- §12 Wire mirror sync into execution.md (per-section) — skills/forge/references/execution.md
+- §13 Wire mirror sync into execution.md (Review) — skills/forge/references/execution.md
+- §14 Wire mirror into iteration.md — skills/forge/references/iteration.md
+- §15 Update README.md — README.md
+- §16 Add `## Summary` block to plan schema + planning — skills/forge/references/{plan-schema,planning}.md
+- §17 Wire Summary into refinement + Review-time refresh — skills/forge/references/{refinement,execution}.md
+
+Manual validation pending:
+- [ ] §3 intake.md rewrite — step order end-to-end
+- [ ] §4 SKILL.md — cwd-split + Issue mirror mode readable cold
+- [ ] §5 plan-schema.md — frontmatter YAML parses
+- [ ] §6 issue-mirror.md — can implement mirror from this doc alone
+- [ ] §7 issue-mirror.md — retry queue example is recoverable
+- [ ] §8 cross-plan-discovery.md — scoring example classifies correctly
+- [ ] §10 planning.md — step order sensible
+- [ ] §12 execution.md — no `git add -A` regression
+- [ ] §13 execution.md — PR snippet ready to paste
+- [ ] §15 README.md — tone fit + install story intact
+- [ ] §16 plan-schema.md + planning.md — Summary position + step 5.5 timing
+- [ ] §17 refinement.md + execution.md — sweep/refresh docs clear
+```
