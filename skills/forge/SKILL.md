@@ -65,20 +65,15 @@ Passes are **fixed**. There is no `review_passes_target` knob. Skipping passes i
 
 ## Plan file location
 
-Default (worktree mode): `<worktree_path>/.forge/plans/<slug>/iteration-<N>.md`, where `<worktree_path>` is `.claude/worktrees/<slug>/` relative to the root repo. From inside the worktree the plan resolves as `.forge/plans/<slug>/iteration-<N>.md`.
+**The plan file never lives inside a worktree.** Plans always live at the root repo under `.forge/plans/<slug>/iteration-<N>.md` — single location, regardless of whether worktree mode or `--in-place` is in use. `.forge/` is always-gitignored; plan state is local scratch rather than a committed artifact.
 
-Under `--in-place`: `.forge/plans/<slug>/iteration-<N>.md` at the root of the active project directory.
+**Cwd split:** plan reads/writes run from the **root cwd**; code edits + `git commit` for source files run from the **worktree cwd** (`.claude/worktrees/<slug>/` in worktree mode, or the same root cwd under `--in-place`). Downstream phases use the `worktree_path` frontmatter field to switch between them.
 
 Always read the plan file fresh at the start of every loop iteration — never rely on prior context.
 
 ## List mode
 
-`/forge list` assembles rows from two sources:
-
-1. **All forge worktrees** under the root repo: `.claude/worktrees/*/.forge/plans/*/iteration-*.md`. Each worktree typically contains one slug's plan (the slug the worktree was created for), but the scan is generic.
-2. **Root plans** (under `--in-place`): `.forge/plans/*/iteration-*.md` at the root.
-
-Rows are de-duplicated by `(slug, iteration)` — if the same iteration somehow exists in both places, the worktree copy wins (it's the live one). For each slug it picks the latest iteration (highest N), reads the frontmatter, and prints a single row. Output format:
+`/forge list` scans the single root plan directory: `.forge/plans/*/iteration-*.md`. Plans no longer live inside worktrees, so there's one source and no dedupe needed. For each slug it picks the latest iteration (highest N), reads the frontmatter, and prints a single row. Output format:
 
 ```
 slug                   iter  status            progress  last updated
@@ -104,34 +99,28 @@ No filter = show everything, sorted by `last_updated` descending. Helpful when y
 
 ### Implementation
 
-One-pass filesystem scan across the worktree and root plan directories. Pseudocode:
+Single-path filesystem scan at the root. Pseudocode:
 
 ```python
-seen = {}   # (slug, iteration) → row
+rows = []
 
-def scan(root_glob, source_label):
-    for slug_dir in root_glob:
-        latest = max(slug_dir.glob('iteration-*.md'), key=iteration_number)
-        fm = parse_frontmatter(latest)
-        key = (slug_dir.name, fm.iteration)
-        if key in seen and source_label == 'root':
-            continue   # worktree copy already recorded; wins
-        row = {
-          slug: slug_dir.name,
-          iter: fm.iteration,
-          status: fm.status,
-          progress: f'{fm.sections_complete}/{fm.total_sections}',
-          last_updated: humanize(fm.last_updated or latest.mtime),
-          branch: fm.get('branch'),
-          worktree_path: fm.get('worktree_path'),
-        }
-        if row.status == 'failed':
-          row.note = find_failed_section(latest).failure
-        seen[key] = row
+for slug_dir in Path('.forge/plans').glob('*'):
+    latest = max(slug_dir.glob('iteration-*.md'), key=iteration_number)
+    fm = parse_frontmatter(latest)
+    row = {
+      slug: slug_dir.name,
+      iter: fm.iteration,
+      status: fm.status,
+      progress: f'{fm.sections_complete}/{fm.total_sections}',
+      last_updated: humanize(fm.last_updated or latest.mtime),
+      branch: fm.get('branch'),
+      worktree_path: fm.get('worktree_path'),
+    }
+    if row.status == 'failed':
+      row.note = find_failed_section(latest).failure
+    rows.append(row)
 
-scan(Path('.claude/worktrees').glob('*/.forge/plans/*'), 'worktree')
-scan(Path('.forge/plans').glob('*'),                     'root')
-emit_sorted(seen.values(), key='last_updated', desc=True)
+emit_sorted(rows, key='last_updated', desc=True)
 ```
 
 No state writes — list is read-only. The command is a terminal print, not a new phase.
@@ -160,7 +149,7 @@ Why this is preferred over `/forge iterate`: iterate creates a whole new iterati
 
 ## Worktree mode (default)
 
-Every `/forge` run happens on a dedicated git worktree on branch `forge/<slug>`, cut from the repo's default branch. The whole lifecycle — intake, planning, refinement, execution, review, and subsequent iterations — runs inside that worktree and commits to that branch. The default branch is not touched until the user merges.
+Every `/forge` run creates a dedicated git worktree on branch `forge/<slug>`, cut from the repo's default branch. The worktree is for **code-change work only** — the plan file lives at the root at `.forge/plans/<slug>/iteration-<N>.md` regardless of mode (see "Plan file location" above). Intake, planning, and refinement run primarily from the root cwd (plan reads/writes); execution cd's into the worktree to edit source files and commit them to `forge/<slug>`. The default branch is not touched until the user merges.
 
 **What intake does (Phase 0):**
 
@@ -173,8 +162,8 @@ Every `/forge` run happens on a dedicated git worktree on branch `forge/<slug>`,
    ```
    git worktree add -b forge/<slug> .claude/worktrees/<slug> <base_branch>
    ```
-3. `mkdir -p .forge/plans/<slug>` inside the worktree, write the skeleton, commit: `forge: intake <slug> iter <N>`.
-4. All further tool calls in this run route into the worktree.
+3. `mkdir -p .forge/plans/<slug>` **at the root** (not inside the worktree), write the skeleton. No plan commit — `.forge/` is gitignored.
+4. Code-change tool calls later in the run route into the worktree; plan reads/writes stay at root.
 
 Frontmatter records the decision so downstream phases know what to do:
 
@@ -186,10 +175,10 @@ base_branch: main          # whatever was detected
 ```
 
 **During the run:**
-- Plan edits, refinement commits, and execution commits all land on `forge/<slug>`.
-- Each phase reads the plan fresh from `<worktree>/.forge/plans/<slug>/iteration-<N>.md`.
-- `/forge list` from anywhere under the root shows every slug's current status by scanning the worktrees tree plus the root (for in-place plans).
-- **Changes shipped** in the Review runs `git log --stat <base_branch>..HEAD` — the whole feature branch, which is exactly what the user will get on merge. No `--grep` filter needed since every commit on this branch is forge output.
+- Plan reads/writes happen at root `.forge/plans/<slug>/iteration-<N>.md`. Plan is never committed.
+- Code edits + `git commit` for source files happen inside the worktree, landing on `forge/<slug>`.
+- `/forge list` from anywhere under the root shows every slug's current status by scanning `.forge/plans/*`.
+- **Changes shipped** in the Review runs `git log --stat <base_branch>..HEAD` — the whole feature branch, source-only commits that will merge into the base. No plan-file noise in the diff.
 
 **At completion:**
 The Review's Exit print surfaces the merge/discard commands; the skill never auto-merges or auto-removes the worktree:
@@ -220,6 +209,22 @@ Effect:
 - No merge/discard banner at exit — the commits are already on the branch the user asked to be on.
 
 `--in-place` is opt-in, chosen per-run. It cannot be flipped mid-run.
+
+## Issue mirror mode
+
+Optional. When `.forge/config.json` contains `"plan_storage": "github-issue"`, forge mirrors the plan to a GitHub issue so the artifact is visible + shareable + discoverable across teammates. Absent config = `plan_storage: none` = current local-only behaviour (unchanged).
+
+**What mirrors when:**
+- Phase 1 end: creates the GitHub issue (`gh issue create`), populates body from plan, posts "Phase 1 complete — awaiting review" comment. Writes `issue_number` + `issue_url` into frontmatter.
+- End of each refinement pass (organise+prioritise, fact-check, requirements, critique, re-organise+re-prioritise): resyncs the body and posts a pass-summary comment. ~5 comments per refinement.
+- Per-section execution commit: resyncs body (section's `[x] initial` box reflected) + posts a per-section comment with the commit sha.
+- Review: final body resync + "Run complete — …" comment. Appends a `## PR body snippet` block to the **local** plan (not mirrored) for copy-paste into `gh pr create`.
+
+**Area labels:** issues carry a base `forge` label plus `area:*` labels inferred from the Files list against an allowlist in config. Supports cross-plan discovery — before the awaiting_review gate, forge queries open `forge`-labeled issues and writes an `## Overlap report` (file-level conflicts + area-level adjacencies) into the plan body so the user can spot multi-user collisions at review time.
+
+**Failure handling:** if `gh` isn't authed or a sync call fails, forge queues the write to `.forge/plans/<slug>/pending-sync.jsonl` and continues. Subsequent pass boundaries drain the queue (oldest first). Never blocks a run on a mirror failure.
+
+Full reference: `references/issue-mirror.md` (config schema, body layout, retry queue, failure modes, PR snippet). Cross-plan algorithm: `references/cross-plan-discovery.md`.
 
 ## Loop driver
 
@@ -335,9 +340,10 @@ Test-as-verification guardrails (from `verification-modes.md`): use existing tes
 | --- | --- |
 | Start a new task | `/forge "<brief>"` (add `--in-place` to skip worktree isolation) |
 | Plan looks good, run it | `/forge continue` |
-| Plan needs changes | Edit `<worktree>/.forge/plans/<slug>/iteration-N.md` directly (or the root copy under `--in-place`), then `/forge continue` |
+| Plan needs changes | Edit `.forge/plans/<slug>/iteration-N.md` at the root directly, then `/forge continue` |
 | Result needs another pass | `/forge iterate "<what to change>"` (re-enters the same worktree on `forge/<slug>`) |
 | Where am I? | `/forge status` |
 | What plans exist? | `/forge list` (add `--resumable` or `--complete` to filter) |
 | Stop the loop | `/forge pause` |
+| Enable issue mirroring | Create `.forge/config.json` with `"plan_storage": "github-issue"` (see `references/issue-mirror.md` for schema) |
 | Merge a finished plan | `git -C <root> merge forge/<slug>` — see the exit banner for the exact commands |
