@@ -225,7 +225,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "The plan file never lives inside a worktree" skills/forge/SKILL.md` returns a match; `grep -n "Issue mirror mode" skills/forge/SKILL.md` returns a section heading; `grep -n "\.claude/worktrees/\*/\.claude/forge-plans" skills/forge/SKILL.md` returns nothing.
 - **Manual validation**: Read through the new Modes table + Quick reference + Issue mirror mode section — confirm the cwd split is clear enough that someone reading SKILL.md cold knows where plan reads vs code writes happen.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
@@ -233,7 +233,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - fact-check: started=2026-04-22T08:35:00Z, finished=2026-04-22T08:35:45Z, actual_seconds=45
-    - requirements: started=null, finished=null, actual_seconds=null
+    - requirements: started=2026-04-22T08:51:00Z, finished=2026-04-22T08:52:00Z, actual_seconds=60
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
@@ -242,6 +242,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **organise:** §4 stays at position 4 — SKILL.md is the entrypoint; its update consolidates plan-location docs + new Issue mirror mode + updated /forge list scan. Depends on §2 (paths) + §3 (intake docs) being settled first. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. SKILL.md is the user-facing entry; leaving it describing the old path convention creates drift between instructions and actual behaviour. Not optional. (actual=12s, est=15s)
 > **fact-check:** Grep for SKILL.md section headings — confirmed: `## Plan file location` (line 66), `## List mode` (line 74), `## Worktree mode (default)` (line 161), `## In-place mode` (line 207), `## Quick reference` (line 332). §4's edits target all these; new "Issue mirror mode" section positions cleanly after line 207 and before `## Loop driver` (at 230+). No drift. (actual=45s, est=120s)
+> **requirements:** §4 has 5 concrete requirements: (a) "Plan file location" section rewritten with "never lives inside a worktree" statement; (b) cwd-split prose paragraph added near Worktree mode; (c) `/forge list` Implementation pseudocode replaced with single `.forge/plans/*` glob + dedupe logic pruned; (d) new "Issue mirror mode" section added after In-place mode; (e) Quick reference gains "Enable issue mirroring" row. Files (SKILL.md only) covers target. Verification rung = **shell** (3 greps) — exercises (a) via `"never lives inside a worktree"` string match, (d) via `"Issue mirror mode"` heading match, partial (c) via absence of old worktree-embedded glob. (b)/(e) rely on manual validation (structural reading). No new requirements. (actual=60s, est=90s)
 
 ### 5. Extend plan-schema.md frontmatter with mirror fields — 3 min — 🔲
 - **Files**: `skills/forge/references/plan-schema.md`
