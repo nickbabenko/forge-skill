@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 7
+sections_complete: 8
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:31:30Z
+last_updated: 2026-04-22T09:35:00Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -388,9 +388,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Mentally walk through the overlap scoring with two synthetic issues — confirm the Conflict vs Adjacent classification produces the expected result.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:32:00Z, finished=2026-04-22T09:35:00Z, actual_seconds=180
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
@@ -398,7 +398,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:55:15Z, finished=2026-04-22T08:56:15Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
-- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Est vs actual**: exec est=240s · actual=180s · ratio=0.75
 
 > **organise:** §8 stays at position 8 — no hard dep on §5/§6/§7 (discovery is an independent algorithm reading issues' body + labels, not the same contracts as the mirror), but logically belongs after the mirror foundation. Position 8 groups it with the core feature sections. Considered earlier position (between §5 and §6) but kept here to preserve the "reference files first, wiring last" shape of the plan. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. Cross-plan discovery is an explicit user-added scope item (the feature that turns the mirror into a coordination layer, not just a log). Dropping it breaks the multi-user use case the user flagged. Not optional. (actual=12s, est=15s)
@@ -406,6 +406,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §8 has 6 concrete requirements: (a) file exists; (b) documents exact `gh issue list` query + JSON fields; (c) algorithmic spec (file-overlap + `ignore_overlap_paths` exclusion + area-overlap set intersection + classification rules); (d) output format with `### Conflicts` + `### Adjacent work` subsections + no-overlap single-line fallback; (e) failure mode (gh fails → skip with stub, don't block); (f) called from planning.md step 6.9. Files (1 new file) covers. Verification rung = **shell** (`test -f` + `grep -cE "^## "` returns ≥3) — exercises (a) + section count. (b)/(c)/(d)/(e) via manual validation of content. (f) cross-validated in §10's wiring. No new requirements. (actual=60s, est=90s)
 > **re-organise:** §8 stays at position 8 — cross-plan-discovery.md. Grouped with mirror feature sections. No post-review structural changes. (actual=6s, est=6s)
 > **re-prioritise:** §8 stays mandatory — the coordination-layer feature user explicitly added. (actual=6s, est=6s)
+> **implementation:** Created `skills/forge/references/cross-plan-discovery.md` with overview paragraph + 6 top-level sections: `## Query` (exact `gh issue list` command + field descriptions), `## Algorithm` (6-step spec — parse state comment, extract Files list, extract area labels, compute overlaps with `ignore_overlap_paths`, classify via `Conflict` if file overlap else `Adjacent` if ≥2 shared areas, render), `## Output format` (with/without-overlap markdown templates), `## Frontmatter summary` (`clean` vs `"N conflicts, M adjacencies"` forms), `## Failure handling` (5 failure modes — gh-unavailable, rate-limit, no-state-comments, parse-errors; all non-blocking), `## When it runs` (called from planning.md step 6.9, posts as second comment on new issue when mirror on, no-op when off). Requirements walkthrough: ✓ (a) file exists; ✓ (b) exact gh query + JSON fields; ✓ (c) algorithmic spec with all pieces; ✓ (d) output format with both subsections + no-overlap fallback; ✓ (e) failure mode (gh fails → stub, don't block); ✓ (f) called from planning.md step 6.9 documented. Verification: `test -f` ✓ + `grep -cE "^## "` returns 9 (≥3) ✓.
+> **timing:** started=2026-04-22T09:32:00Z, finished=2026-04-22T09:35:00Z, actual=180s. Est was 240s → ratio 0.75.
 
 ### 9. Wire issue creation + area labels into planning.md — 4 min — 🔲
 - **Files**: `skills/forge/references/planning.md`
