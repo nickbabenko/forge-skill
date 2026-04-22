@@ -1,20 +1,33 @@
 ---
 slug: github-issue-mirror
 brief: |
-  Add optional GitHub issue mirroring for plan files, gated by
-  .claude/forge.json. When plan_storage: github-issue, forge writes
-  the plan locally (gitignored if commit_plan_file: false) and mirrors
-  state to a GitHub issue — body overwritten on each sync as current
-  state, comments appended at pass boundaries as history. Issues carry
-  a base 'forge' label plus area:* labels picked from an allowlist in
-  config, inferred from the Files list. Before awaiting_review, forge
-  queries open forge-labeled issues and reports overlap — file-level
-  (strong, conflict) and area-level (weak, adjacency) — for the user
-  to triage at the review gate. Fallback to git-only on gh failure,
-  with pending writes queued to .claude/forge-plans/<slug>/pending-sync.jsonl.
-  When opening a PR, inject 'Forge plan: #<issue>' into the body.
+  Two bundled changes:
+
+  (1) Move forge's state directory out of .claude/ to a new top-level
+  .forge/ — avoids the Claude Code "modifying Claude settings" permission
+  prompts on every plan write. New layout: plans at .forge/plans/<slug>/,
+  config at .forge/config.json, retry queue at
+  .forge/plans/<slug>/pending-sync.jsonl. Worktrees stay at
+  .claude/worktrees/<slug>/ (Claude Code's worktree management honours
+  that path). Init creates .forge/.gitignore with `plans/*/pending-sync.jsonl`.
+  No migration — sole user is switching over directly.
+
+  (2) Add optional GitHub issue mirroring for plan files, gated by
+  .forge/config.json. When plan_storage: github-issue, forge writes the
+  plan locally (gitignored if commit_plan_file: false) and mirrors state
+  to a GitHub issue — body overwritten on each sync as current state,
+  comments appended at pass boundaries as history. Issues carry a base
+  'forge' label plus area:* labels picked from an allowlist in config,
+  inferred from the Files list. Before awaiting_review, forge queries
+  open forge-labeled issues and reports overlap — file-level (strong,
+  conflict) and area-level (weak, adjacency) — for the user to triage
+  at the review gate. Fallback to git-only on gh failure, with pending
+  writes queued to .forge/plans/<slug>/pending-sync.jsonl. On Review,
+  surface a copy-pasteable PR-body snippet that includes
+  'Forge plan: #<issue>'.
 iteration: 1
-status: planning
+parent_iteration: null
+status: awaiting_review
 complexity: high
 signals: [backend]
 refine_passes_target: 1
@@ -22,23 +35,23 @@ worktree_enabled: true
 worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
-total_sections: 0
+total_sections: 15
 sections_complete: 0
 estimated_minutes:
-  planning: null
-  refinement: null
-  execution: null
-  manual_validation: null
-  total: null
+  planning: 15
+  refinement: 58
+  execution: 45
+  manual_validation: 8
+  total: 126
 actuals:
-  planning_minutes: null
+  planning_minutes: 15
   refinement_minutes: null
   execution_minutes: null
   manual_validation_minutes: null
 phase_timings:
   planning:
     started_at: 2026-04-22T07:51:04Z
-    finished_at: null
+    finished_at: 2026-04-22T08:05:40Z
   refinement:
     started_at: null
     finished_at: null
@@ -46,5 +59,429 @@ phase_timings:
     started_at: null
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T07:51:04Z
+last_updated: 2026-04-22T08:05:40Z
+estimate_history:
+  - phase: planning
+    at: 2026-04-22T08:05:40Z
+    total: 126
+    delta: null
+    reason: initial — 15 sections (0 ui), 1 refine pass, complexity high
 ---
+
+# GitHub issue mirror + .forge/ state directory
+
+## Context
+
+Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a per-run worktree, so every plan edit triggers a "modify Claude settings" permission prompt and every plan commit ends up on the feature branch. This feature does two things: (1) moves plan state out of `.claude/` into a new always-gitignored root directory `.forge/` to avoid both frictions, and (2) adds optional GitHub-issue mirroring so plans become a coordination surface across teammates rather than per-branch docs. The user's explicit non-goals: no migration of existing plans (single-user repo), no in-tree committed plan files (drop `commit_plan_file` from config — `.forge/` is always-gitignored; issues are the shared artifact when mirroring is on). The end state is: plans live at root `.forge/plans/<slug>/iteration-N.md` always; worktrees stay at `.claude/worktrees/<slug>/` for code-only; when `plan_storage: github-issue`, forge mirrors body + pass-boundary comments to a GitHub issue, infers `area:*` labels from the Files list, reports overlap against other open forge issues before the awaiting_review gate, retries on gh failure via `.forge/plans/<slug>/pending-sync.jsonl`, and surfaces a PR-body snippet in Review.
+
+## Research notes
+
+- Plan commits currently happen at 8 sites (intake.md:109–110, planning.md:92–93, refinement.md:114–115, refinement.md:157, refinement.md:194, execution.md:50–51, execution.md:88, execution.md:108). In the new model plans never commit to the feature branch — every one of these commit steps drops the plan from `git add`, leaving only source-file adds in execution.
+- `status: awaiting_review` is set at planning.md:88 — that's the hook point for cross-plan discovery (runs after self-check, before the status flip + commit).
+- Frontmatter spans plan-schema.md:5–76; extend before line 76 (the closing `---` after `last_updated`).
+- The only existing `gh` use is intake.md:43–46 (default-branch detection with a 4-step fallback ladder). Mirror this pattern for issue-mirror failure handling: try, fall back, never block the run.
+- Forge never touches `.gitignore` today — all new writes are user-owned. `.forge/.gitignore` is a one-shot init write; never rewritten.
+- Refinement pass boundaries are at refinement.md:116 (whole-plan-pre exits), refinement.md:163 (each per-section pass completes for a single section — comment posted per pass once all sections ticked), refinement.md:125 (whole-plan-post exits). Each is a natural sync point.
+- Execution uses `git add -A` at execution.md:50 — this is the one site that needs real care. It stages both the plan file and the section's source files. Under the new model the plan file lives at root (not inside the worktree), so execution simply stops adding the plan file entirely — source-file commits only.
+- `/forge list` in SKILL.md:110–119 scans two globs. New scan is single-path: `.forge/plans/*/iteration-*.md` — no more worktree-embedded plan dir.
+- Iteration carries `worktree_path`, `branch`, `base_branch` forward across iterations (iteration.md:60–63). `issue_number` needs the same carry-forward behaviour so iter N+1 posts on the same issue.
+- Every loop iteration reads the plan fresh (execution.md:147, refinement.md:1). Mirror sync state must live in frontmatter + `pending-sync.jsonl`, not memory.
+- Commit message format is stable (`forge: <slug> §<n> <title>`, `forge: plan <slug> iter <N>`, etc.) — downstream `git log --grep` filters depend on it. Don't change format, don't rename.
+- No PR creation today; Review prints merge/discard commands (SKILL.md:195–200). PR-body injection is a new documentation-only surface — output a copy-pasteable snippet in Review.
+- No existing cross-plan / inter-run awareness. This feature is novel to the skill.
+
+## Sections
+
+### 1. Add `.forge/` init + root-level layout — 3 min — 🔲
+- **Files**: `skills/forge/references/intake.md`
+- **Description**: At the start of Phase 0 intake, ensure `.forge/` exists at the root repo. If absent: `mkdir -p .forge/plans`, write `.forge/.gitignore` with a single entry `plans/*/pending-sync.jsonl`, and append `.forge/` to the root `.gitignore` (if not already ignored). This runs **before** worktree creation so the worktree has access to the same `.forge/` directory via the root repo path. Worktrees remain at `.claude/worktrees/<slug>/` — unchanged.
+- **Requirements**:
+  - Intake step 0 (new): create `.forge/` at root if absent, with `mkdir -p .forge/plans`
+  - If `.forge/.gitignore` doesn't exist, create it containing the single line `plans/*/pending-sync.jsonl`
+  - If root `.gitignore` doesn't already ignore `.forge/` (check via substring match), append `.forge/` on its own line
+  - Run this init step from the root repo cwd, not a worktree (worktree hasn't been created yet)
+  - Document that this is idempotent — re-runs don't rewrite the gitignore or clobber user edits
+- **Verification**: `grep -n "^0\. \*\*Init \`.forge/\`\*\*" skills/forge/references/intake.md` returns a match and the step describes the four requirements above.
+- **Manual validation**: `n/a` — doc change, next `/forge` run dogfoods it (deferred).
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=180s · actual=null · ratio=null
+
+### 2. Path migration: `.claude/forge-plans/` → `.forge/plans/` — 3 min — 🔲
+- **Files**: `skills/forge/SKILL.md`, `skills/forge/references/intake.md`, `skills/forge/references/planning.md`, `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`, `skills/forge/references/iteration.md`, `skills/forge/references/plan-schema.md`, `skills/forge/references/estimation.md`, `README.md`
+- **Description**: Mechanical grep-replace across all skill reference files and README. Every reference to `.claude/forge-plans/` becomes `.forge/plans/`. Also update the `/forge list` scan globs in SKILL.md to reflect the single-path layout (no more worktree-embedded plan dirs).
+- **Requirements**:
+  - `grep -rn "\.claude/forge-plans" skills/ README.md` returns zero matches after this section ships
+  - All `.forge/plans/<slug>/iteration-N.md` mentions are syntactically consistent (no stray `/<slug>/` nesting, no leading `./`)
+  - SKILL.md `/forge list` scan pseudocode updated: drop the `.claude/worktrees/*/.claude/forge-plans/*` glob; retain only `.forge/plans/*` (since plans never live inside worktrees anymore)
+  - SKILL.md "Plan file location" section rewritten to reflect plans-at-root-always (no worktree path branch)
+  - Keep the `.claude/worktrees/<slug>/` path references unchanged — worktrees don't move
+- **Verification**: `grep -rn "\.claude/forge-plans" /Users/nickbabenko/Developer/forge-skill/.claude/worktrees/github-issue-mirror/skills/ /Users/nickbabenko/Developer/forge-skill/.claude/worktrees/github-issue-mirror/README.md` returns empty (the current plan file in `.claude/forge-plans/github-issue-mirror/` is exempt as a historical run artifact — scan scope intentionally excludes the plan dir).
+- **Manual validation**: `n/a` — doc-only.
+- **Tags**: refactor
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=180s · actual=null · ratio=null
+- **Depends on**: §1
+
+### 3. Rewrite intake.md for root-plan layout — 4 min — 🔲
+- **Files**: `skills/forge/references/intake.md`
+- **Description**: Update Phase 0 intake so the plan skeleton is written to `.forge/plans/<slug>/iteration-N.md` at the root repo (not inside the worktree). The worktree is still created at `.claude/worktrees/<slug>/` on branch `forge/<slug>` — but it's for code changes only. Remove the current step 9 (commit the skeleton) — plans are never committed. The intake still runs the worktree-creation step; it just doesn't plant a plan-file commit on the feature branch. The `mkdir -p` target becomes root `.forge/plans/<slug>/`. Set `worktree_path` in frontmatter as before so downstream phases can cd into it for code work.
+- **Requirements**:
+  - Step 7 rewritten: `mkdir -p .forge/plans/<slug>` at root (not inside worktree); write skeleton to `.forge/plans/<slug>/iteration-<N>.md`
+  - Step 9 (current: commit skeleton) removed entirely — no plan file commit
+  - Step 2 (iteration detection scan) updated: scan `.forge/plans/<slug>/iteration-*.md` only (single path — no worktree-embedded variant)
+  - Step 6 (worktree creation) unchanged — same command, same `.claude/worktrees/<slug>/` target
+  - "Where this runs" or equivalent doc note explains the cwd split: plan reads/writes from root; worktree is for later code-edit work
+  - "Don't" section updated: drop the "always anchor from the root repo path" note (no longer a worktree-embedded plan concern) but add "Don't commit the plan file — `.forge/` is gitignored by design"
+- **Verification**: `grep -n "mkdir -p .forge/plans" skills/forge/references/intake.md` returns at least one line AND `grep -n "git add .claude/forge-plans\|git add .forge/plans" skills/forge/references/intake.md` returns nothing (no plan-commit step remains).
+- **Manual validation**: Read through the rewritten Phase 0 steps end-to-end; confirm the flow is: slug → iteration detection → signals → complexity → base branch → worktree → **plan write at root** → hand-off. No phantom commit step.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Depends on**: §1, §2
+
+### 4. Update SKILL.md for new layout + cwd split — 4 min — 🔲
+- **Files**: `skills/forge/SKILL.md`
+- **Description**: Update SKILL.md with (a) new plan file location (root always, never inside worktree), (b) explicit cwd-split guidance (plan reads/writes from root; code edits + commits from worktree), (c) updated `/forge list` scan pseudocode (single-path), (d) new "Issue mirror mode" section (parallel in shape to the existing "Worktree mode" section), (e) updated Modes table row noting `.forge/config.json` behaviour.
+- **Requirements**:
+  - "Plan file location" section rewritten — one path (root) regardless of worktree mode; state explicitly: "The plan file never lives inside a worktree"
+  - New prose paragraph near "Worktree mode" explaining the cwd split: plan reads run from root; `git commit` for source files runs inside the worktree
+  - `/forge list` "Implementation" pseudocode replaced: single `Path('.forge/plans').glob('*')` scan; the `seen = {}` dedupe logic becomes unnecessary (one source only) — prune it
+  - New top-level section "Issue mirror mode" after "In-place mode" summarising: config file, enable/disable, body mirror, comment cadence, cross-plan discovery, PR snippet, failure fallback. Points to `references/issue-mirror.md` for detail
+  - Quick reference table gains a row: "Enable issue mirroring | Create `.forge/config.json` with `plan_storage: github-issue`"
+- **Verification**: `grep -n "The plan file never lives inside a worktree" skills/forge/SKILL.md` returns a match; `grep -n "Issue mirror mode" skills/forge/SKILL.md` returns a section heading; `grep -n "\.claude/worktrees/\*/\.claude/forge-plans" skills/forge/SKILL.md` returns nothing.
+- **Manual validation**: Read through the new Modes table + Quick reference + Issue mirror mode section — confirm the cwd split is clear enough that someone reading SKILL.md cold knows where plan reads vs code writes happen.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Depends on**: §2, §3
+
+### 5. Extend plan-schema.md frontmatter with mirror fields — 3 min — 🔲
+- **Files**: `skills/forge/references/plan-schema.md`
+- **Description**: Add new optional frontmatter keys to the schema block for the mirror feature. All keys are optional — absence means `plan_storage: none` (local-only, current default behaviour). When set, downstream phases populate them. Document each key with a short comment. Add a pointer to `references/issue-mirror.md` for the config file that governs these fields.
+- **Requirements**:
+  - Frontmatter block gains these keys (with inline comments): `plan_storage` (`none | github-issue`, default `none`), `issue_number` (int | null), `issue_url` (string | null), `area_labels` (list, default `[]`), `mirror_sync_state` (object with `last_body_sync_at`, `last_comment_sync_at`, `pending_sync_count`)
+  - `overlap_report` key added — value is `null` until Phase 1 cross-plan discovery runs, then a short summary like `"2 conflicts, 1 adjacency"` (full report lives in the plan body under `## Overlap report`)
+  - Pointer paragraph below the frontmatter block: "Issue-mirror fields are populated only when `plan_storage: github-issue`. See `references/issue-mirror.md` for config + behaviour. Absence = local-only plan (no GitHub mirror)."
+  - Status values table unchanged — mirror failures don't introduce new statuses; they're surfaced via `mirror_sync_state.pending_sync_count > 0` and the retry queue
+- **Verification**: `grep -n "^plan_storage:\|^issue_number:\|^issue_url:\|^area_labels:\|^mirror_sync_state:\|^overlap_report:" skills/forge/references/plan-schema.md` returns 6 matches.
+- **Manual validation**: Re-read the frontmatter YAML block — confirm it parses as valid YAML mentally (no indentation drift, no missing colons).
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=180s · actual=null · ratio=null
+
+### 6. Create issue-mirror.md (config + body layout) — 5 min — 🔲
+- **Files**: `skills/forge/references/issue-mirror.md`
+- **Description**: New reference file — part 1 covering the config schema + issue creation + body layout. Schema: `plan_storage` (`none | github-issue`), `issue.labels.base` (list, default `["forge"]`), `issue.labels.areas` (allowlist of valid area names), `issue.area_inference` (map of area → list of glob patterns matched against Files list), `issue.assign_author` (bool, default `true`), `issue.ignore_overlap_paths` (list of glob patterns excluded from conflict detection). Issue creation happens at the end of Phase 1 — `gh issue create --title "forge: <slug>" --label forge --label area:<a1> --label area:<a2>` etc. Body layout uses the sketch from the brief discussion: `## Status` / `## Brief` / `## Estimate` / `## Sections` (checklist form) / closing HTML state comment `<!-- forge:state:v1 slug=... iteration=... -->`.
+- **Requirements**:
+  - File exists at `skills/forge/references/issue-mirror.md`
+  - Contains a section titled `## Config` with the full YAML/JSON schema for `.forge/config.json` — all fields above documented with defaults
+  - Contains a section `## Issue creation` with the exact `gh issue create` command (template form), plus failure-handling (gh missing → skip mirror, warn; permissions denied → queue to pending-sync.jsonl)
+  - Contains a section `## Body layout` with the literal markdown body template (including the HTML state comment)
+  - State comment is machine-parseable: forge reads its own mirrored body on re-sync to find the comment and extract `slug=`, `iteration=` for sanity checks
+  - Area label derivation spec: walk each Files path, apply `issue.area_inference` glob map; areas whose globs match get added. Only areas in `labels.areas` allowlist survive (unknown area → skip with warning). Fallback if `area_inference` empty: first top-level dir of each file path, filtered by allowlist
+- **Verification**: `test -f skills/forge/references/issue-mirror.md && grep -cE "^## (Config|Issue creation|Body layout)$" skills/forge/references/issue-mirror.md` returns `3`.
+- **Manual validation**: Read the file end-to-end — confirm someone implementing the mirror could produce a valid issue from this doc alone without consulting planning.md.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=300s · actual=null · ratio=null
+- **Depends on**: §5
+
+### 7. Extend issue-mirror.md with sync cadence + retry queue + PR snippet — 5 min — 🔲
+- **Files**: `skills/forge/references/issue-mirror.md`
+- **Description**: Append three more sections to issue-mirror.md covering the sync timing contract, the retry queue, and the PR snippet. Sync cadence: body is overwritten on every pass-boundary sync (whole-plan-pre end, each per-section pass completion, whole-plan-post end, each execution section commit, Review). Comments are append-only at pass boundaries only (not per-tick). Retry queue: `.forge/plans/<slug>/pending-sync.jsonl`, one JSON object per line with `{type: "body" | "comment", payload: ..., attempts: N, last_error: "..."}`. On each pass boundary: try fresh sync first, then drain queue (oldest first, stop on first failure to preserve order). Max attempts 5 per entry; after exhaustion, move entry to `pending-sync.jsonl.failed` and surface a one-line warning. PR snippet: the Review's `## PR body snippet` block is a copy-pasteable markdown chunk starting with `Forge plan: #<issue>` followed by section-completion list and manual-validation checkboxes.
+- **Requirements**:
+  - Section `## Sync cadence` added — lists each sync trigger with a one-line what/when description; total of ~5 body-syncs for a 12-section plan, ~8 comments (1 per pass + 1 per execution chunk — or pattern user prefers; spec it explicitly)
+  - Section `## Retry queue` added — documents the jsonl format with a worked example (3 queued entries across multiple pass boundaries, one succeeds on retry, one moves to `.failed` after 5 attempts)
+  - Section `## Failure modes` added — enumerates (a) `gh` missing/unauthed/no-remote → log-once-per-run warning, continue, mirror is a no-op for the run; (b) issue-creation failure → try once, then fall through to `plan_storage: none` semantics for remainder of run; (c) transient network error on body sync or comment → queue and retry; (d) issue deleted mid-run → detect via `gh api repos/:owner/:repo/issues/<n>` 404, halt mirror (keep local plan), surface warning
+  - Section `## PR body snippet` added with a concrete markdown template showing `Forge plan: #<issue>` first line, section bullets, manual-validation checkboxes mirrored from the Review's manual-validation list
+- **Verification**: `grep -cE "^## (Sync cadence|Retry queue|Failure modes|PR body snippet)$" skills/forge/references/issue-mirror.md` returns `4`.
+- **Manual validation**: Walk through the retry queue example mentally — confirm a stuck entry after 5 attempts is recoverable (user edits `.failed` file manually, re-queues).
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=300s · actual=null · ratio=null
+- **Depends on**: §6
+
+### 8. Create cross-plan-discovery.md — 4 min — 🔲
+- **Files**: `skills/forge/references/cross-plan-discovery.md`
+- **Description**: New reference file covering the overlap-detection algorithm. Query: `gh issue list --label forge --state open --json number,title,body,labels,assignees --limit 100`. For each candidate, parse its HTML `<!-- forge:state:v1 ... -->` marker and its Files list (rendered in the body's `## Sections` block). Compute file overlap (intersect(candidate.files, current.files) minus `issue.ignore_overlap_paths`) and area overlap (intersect(candidate.area_labels, current.area_labels)). Report candidates with any file overlap (flagged as `Conflict`) OR ≥2 shared area labels (flagged as `Adjacent`). Report lands in two places: (a) the plan body under a new `## Overlap report` heading before awaiting_review, and (b) as a comment on the issue (so other users see the new plan's relationship to theirs).
+- **Requirements**:
+  - File exists at `skills/forge/references/cross-plan-discovery.md`
+  - Documents the exact `gh issue list` query + JSON fields used
+  - Algorithmic spec: file-overlap computation (including `ignore_overlap_paths` exclusion), area-overlap computation (set intersection on labels with `area:` prefix stripped), classification rules (any file overlap = Conflict; ≥2 area overlap = Adjacent; neither = skip)
+  - Output format: a markdown block with `### Conflicts (shared files)` and `### Adjacent work (shared areas)` subsections; each candidate listed with issue number, title, author, specific overlapping items
+  - "No overlap" case: single-line "No open forge plans overlap with this one."
+  - Failure mode: if `gh issue list` fails, skip the whole step (log warning, write a stub overlap report with the error), don't block Phase 1
+  - Called from planning.md step 6.5 (new) — before self-check finishes, runs the discovery, writes the report into plan body + syncs to issue comment
+- **Verification**: `test -f skills/forge/references/cross-plan-discovery.md && grep -cE "^## " skills/forge/references/cross-plan-discovery.md` returns ≥3 (query + algorithm + output sections at minimum).
+- **Manual validation**: Mentally walk through the overlap scoring with two synthetic issues — confirm the Conflict vs Adjacent classification produces the expected result.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+
+### 9. Wire issue creation + area labels into planning.md — 4 min — 🔲
+- **Files**: `skills/forge/references/planning.md`
+- **Description**: Update planning.md to (a) derive area labels from the Files list after self-check (step 6), (b) create the GitHub issue if `plan_storage: github-issue` and populate `issue_number` / `issue_url` / `area_labels` in frontmatter, (c) post the first comment "Phase 1 complete — awaiting review" with a link to the plan file path, (d) if mirror is enabled and fails, fall through with a one-line warning and continue to awaiting_review (mirror becomes no-op for run).
+- **Requirements**:
+  - New step 6.5 in planning.md: area label derivation per `issue-mirror.md` spec (walk Files, apply `area_inference` globs, filter via `labels.areas` allowlist)
+  - New step 6.75: if `plan_storage: github-issue`, create the issue (`gh issue create` with base + area labels), record issue number/URL in frontmatter
+  - New step 6.8: first body sync + first comment ("Phase 1 complete — awaiting review")
+  - All new steps are no-ops when `plan_storage: none` — check the frontmatter field before running gh commands
+  - Failure handling: on gh error, log warning line to stdout (not to the plan), queue the failed operation to `.forge/plans/<slug>/pending-sync.jsonl`, continue — don't block awaiting_review
+  - Current step 8 commit (status flip to awaiting_review) unchanged in message format — `forge: plan <slug> iter <N>`
+- **Verification**: `grep -nE "^(6\.5|6\.75|6\.8)\." skills/forge/references/planning.md` returns 3 matches, each describing one of the new steps above.
+- **Manual validation**: `n/a` — doc change, dogfood on next run.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Depends on**: §5, §6
+
+### 10. Wire cross-plan discovery into planning.md — 4 min — 🔲
+- **Files**: `skills/forge/references/planning.md`
+- **Description**: Between self-check (step 6) and the status flip (step 8), add a cross-plan discovery step that runs the algorithm from `cross-plan-discovery.md`. Write the report as a new `## Overlap report` body section in the plan file. Also post a comment on the forge issue mirroring that report (if mirror is on). No-op if `plan_storage: none`. Failure of the `gh issue list` query: skip with a warning, write a stub "Overlap check unavailable: <error>" to the plan body.
+- **Requirements**:
+  - New step 6.9 in planning.md: cross-plan discovery per `cross-plan-discovery.md` spec
+  - Step writes a `## Overlap report` section to the plan body with Conflict + Adjacent subsections (or "No open forge plans overlap with this one.")
+  - Step sets `overlap_report` frontmatter to a terse summary like `"2 conflicts, 1 adjacency"` or `"clean"`
+  - If mirror is on, step also posts the report as a comment on the issue (via same sync pathway as regular comments — goes through retry queue on failure)
+  - Step is a no-op when `plan_storage: none`
+  - Step runs **before** the awaiting_review commit so the user sees the report at the review gate
+- **Verification**: `grep -nE "^6\.9\.\s" skills/forge/references/planning.md` returns a match, AND `grep -n "## Overlap report" skills/forge/references/planning.md` returns a match showing the body section gets added.
+- **Manual validation**: Walk through the step order in planning.md end-to-end: self-check → area labels → issue create → first comment → overlap discovery → Phase 1 commit + status flip. Order should be stable and sensible.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Depends on**: §8, §9
+
+### 11. Wire mirror sync into refinement.md — 4 min — 🔲
+- **Files**: `skills/forge/references/refinement.md`
+- **Description**: Add post-pass body-sync + comment-post hooks at each natural pass boundary: (a) end of whole-plan-pre loop (after organise+prioritise), (b) completion of each per-section pass (fact-check / requirements / critique — fire the comment when the last section's box ticks for that pass), (c) end of whole-plan-post loop (after re-organise+re-prioritise). Body sync uses the same pathway as Phase 1 (overwrite the issue body). Comments summarise what the pass did: section count touched, estimate delta if any, notable finds. All hooks no-op when `plan_storage: none`. On gh failure: queue to `.forge/plans/<slug>/pending-sync.jsonl` per `issue-mirror.md` spec.
+- **Requirements**:
+  - Hook 1: after whole-plan-pre's commit (refinement.md:114–115 region), post comment "Refinement · organise + prioritise complete — <summary>" and resync body
+  - Hook 2: in the per-section refine-step loop (refinement.md:163 region), detect "last tick for this pass" — when the last section's box ticks, post a pass-summary comment "Refinement · <pass> complete — N sections, <delta> min estimate change"
+  - Hook 3: after whole-plan-post's commit, post comment "Refinement · re-organise + re-prioritise complete — <summary>" and resync body
+  - Hooks drain `pending-sync.jsonl` before attempting fresh sync (oldest first) per issue-mirror.md retry spec
+  - Total new comment count per run: 1 (whole-plan-pre) + up to 3 (fact-check + requirements + critique if ui sections present) + 1 (whole-plan-post) = up to 5 refinement-phase comments
+  - All hooks gated on `plan_storage == "github-issue"`
+- **Verification**: `grep -nE "(post comment|resync body|mirror sync|plan_storage)" skills/forge/references/refinement.md` returns ≥5 matches reflecting the three new hook sites.
+- **Manual validation**: `n/a` — dogfood on next run.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Depends on**: §5, §6, §7
+
+### 12. Wire mirror sync into execution.md (per-section) — 4 min — 🔲
+- **Files**: `skills/forge/references/execution.md`
+- **Description**: Rewrite the execution commit step so `git add -A` becomes `git add <section files>` only (plan never adds — it lives at root outside the worktree). After each section's commit, post a comment "Execution · §N complete — `<file>:<line>` <title>, commit `<sha>`" and resync the issue body. Drain the retry queue first. Hooks no-op when `plan_storage: none`.
+- **Requirements**:
+  - `git add -A` at execution.md:50 replaced with `git add <section.files>` (iterate the section's Files list; no `-A`)
+  - Plan file never appears in `git add` at any execution step — plan lives at root, outside the worktree's working tree
+  - After commit: resync body (if `plan_storage: github-issue`) and post per-section comment
+  - Commit message format unchanged: `forge: <slug> §<n> <title>` (downstream Review `git log --grep` depends on it)
+  - Retry queue drained before each sync attempt
+  - Failure surface: on gh issue edit/comment failure, queue and continue — never block section progress
+- **Verification**: `grep -n "git add -A" skills/forge/references/execution.md` returns nothing; `grep -n "git add \$\|git add <section" skills/forge/references/execution.md` (or equivalent pattern match for the new form) returns a match describing the explicit file list.
+- **Manual validation**: Confirm no execution step ever re-introduces `git add -A`; confirm no execution step references the plan file in a `git add`.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Depends on**: §5, §6, §7
+
+### 13. Wire mirror sync into execution.md (Review) — 4 min — 🔲
+- **Files**: `skills/forge/references/execution.md`
+- **Description**: At the end of execution when `## Review` is written (execution.md:106–109 region), do final sync: resync body one last time with `status: complete` reflected, post the final comment "Run complete — N sections · Xm actual vs Ym estimate", and append a new `## PR body snippet` subsection to the Review (just in the local plan — not mirrored; it's for the user to copy-paste). Snippet format: first line `Forge plan: #<issue>`, followed by section-completion bullets, followed by the manual-validation checklist (same list as the Review's "Manual validation checklist" subsection).
+- **Requirements**:
+  - Review's final step: if `plan_storage: github-issue`, run final body resync + final "Run complete — …" comment
+  - Review gains a new `## PR body snippet` subsection after the existing "Manual validation checklist"
+  - Snippet is wrapped in a fenced code block (````markdown ... ````) so copy-paste is clean
+  - Snippet opens with `Forge plan: #<issue_number>` when mirror is on, or `Forge plan: <local only — no issue mirror>` when off
+  - Snippet body includes the section-completion list (one bullet per section, with status tick) and the manual-validation checkbox list (verbatim from the validation checklist above it)
+  - Document: the snippet is local-only (never mirrored to the issue — it'd be redundant since the issue body already has the same info) and cosmetic (not auto-inserted into any PR)
+- **Verification**: `grep -n "^## PR body snippet$" skills/forge/references/execution.md` returns a match in the Review section spec.
+- **Manual validation**: Read the PR snippet template — confirm it's ready to paste into `gh pr create --body` without edits (no TODO placeholders, no broken markdown).
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=240s · actual=null · ratio=null
+- **Depends on**: §12
+
+### 14. Wire mirror into iteration.md — 3 min — 🔲
+- **Files**: `skills/forge/references/iteration.md`
+- **Description**: On `/forge iterate`, carry `issue_number` and `issue_url` forward from the parent iteration (alongside the existing `worktree_path` / `branch` / `base_branch` carry-forward). Post a comment on the SAME issue: "Iteration <N+1> starting — feedback: <brief>". Rewrite the issue body on first sync of iter N+1 so the body reflects the new iteration's state (prior iter's Sections list replaced). Add `parent_iteration` frontmatter field (already in schema per §5).
+- **Requirements**:
+  - `issue_number` and `issue_url` carry forward unchanged (copied verbatim from parent frontmatter)
+  - `parent_iteration` set to N (the iteration being iterated on)
+  - First action of `/forge iterate` (after frontmatter setup): post comment "Iteration N+1 starting — feedback: <brief>" on the parent's issue
+  - On first body sync of iter N+1, body overwrites cleanly: iter N+1's Sections replace iter N's; HTML state marker's `iteration=` field updates
+  - No-op when `plan_storage: none`
+- **Verification**: `grep -nE "(issue_number|parent_iteration|Iteration.*starting)" skills/forge/references/iteration.md` returns ≥3 matches reflecting the new carry-forward + comment post behaviour.
+- **Manual validation**: `n/a`.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=180s · actual=null · ratio=null
+- **Depends on**: §5, §6
+
+### 15. Update README.md — 3 min — 🔲
+- **Files**: `README.md`
+- **Description**: Update README to reflect the new `.forge/` state layout, the `.forge/config.json` config file (with a short schema example), the issue mirror feature (what it does, how to enable, what it costs), and cross-plan discovery (what overlap means, how the report surfaces). Drop any remaining `.claude/forge-plans/` references (covered by §2 but verify). Add a "Multi-user setup" short section if the existing doc doesn't already cover it.
+- **Requirements**:
+  - README explains `.forge/` is always-gitignored root state (plans + config + retry queue)
+  - README has a new "GitHub issue mirroring" subsection covering: config file location, schema example, what syncs (body + comments), when (phase boundaries), failure behaviour (queue + retry)
+  - README has a "Cross-plan discovery" mention — one paragraph explaining the overlap report at the awaiting_review gate + what it helps with (multi-user coordination)
+  - Config example shows a realistic `.forge/config.json` with `plan_storage`, `issue.labels.base`, `issue.labels.areas`, `issue.area_inference`
+  - Drop any remaining `.claude/forge-plans/` references — `grep -n "\.claude/forge-plans" README.md` returns nothing after this section
+- **Verification**: `grep -nE "^(#+ )(GitHub issue mirroring|Cross-plan discovery|Multi-user)" README.md` returns ≥2 heading matches; `grep -n "\.forge/config\.json" README.md` returns a match.
+- **Manual validation**: Read the README front-to-back — confirm the install story still works (plugin install + /forge), and the new sections fit the existing tone.
+- **Tags**: backend
+- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Implementation**: [ ] initial [ ] refined
+- **Timing**:
+  - execution: started=null, finished=null, actual_seconds=null
+  - refinement:
+    - organise: started=null, finished=null, actual_seconds=null
+    - prioritise: started=null, finished=null, actual_seconds=null
+    - fact-check: started=null, finished=null, actual_seconds=null
+    - requirements: started=null, finished=null, actual_seconds=null
+    - re-organise: started=null, finished=null, actual_seconds=null
+    - re-prioritise: started=null, finished=null, actual_seconds=null
+- **Est vs actual**: exec est=180s · actual=null · ratio=null
+- **Depends on**: §2, §6, §7, §8
