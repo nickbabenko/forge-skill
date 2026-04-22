@@ -59,7 +59,7 @@ phase_timings:
     started_at: null
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T08:26:53Z
+last_updated: 2026-04-22T08:29:50Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -414,19 +414,22 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "(post comment|resync body|mirror sync|plan_storage)" skills/forge/references/refinement.md` returns ≥5 matches reflecting the three new hook sites.
 - **Manual validation**: `n/a` — dogfood on next run.
 - **Tags**: backend
-- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
-    - organise: started=null, finished=null, actual_seconds=null
-    - prioritise: started=null, finished=null, actual_seconds=null
+    - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
+    - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=null, finished=null, actual_seconds=null
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 - **Depends on**: §5, §6, §7
+
+> **organise:** §11 stays at position 11 — first of the phase-wiring sections (§11 refinement, §12/§13 execution, §14 iteration), sits after all reference foundation (§6, §7) and schema (§5). Natural phase-ordering: refinement → execution → iteration, matching forge's own lifecycle. No reorder. (actual=12s, est=15s)
+> **prioritise:** Mandatory. Without this, the mirror is silent during refinement — no per-pass comments, no body resync as plan evolves. Pass boundaries are the load-bearing sync points for mid-run progress visibility. Not optional. (actual=12s, est=15s)
 
 ### 12. Wire mirror sync into execution.md (per-section) — 4 min — 🔲
 - **Files**: `skills/forge/references/execution.md`
@@ -441,19 +444,22 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "git add -A" skills/forge/references/execution.md` returns nothing; `grep -n "git add \$\|git add <section" skills/forge/references/execution.md` (or equivalent pattern match for the new form) returns a match describing the explicit file list.
 - **Manual validation**: Confirm no execution step ever re-introduces `git add -A`; confirm no execution step references the plan file in a `git add`.
 - **Tags**: backend
-- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
-    - organise: started=null, finished=null, actual_seconds=null
-    - prioritise: started=null, finished=null, actual_seconds=null
+    - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
+    - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=null, finished=null, actual_seconds=null
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 - **Depends on**: §5, §6, §7
+
+> **organise:** §12 stays at position 12 — execution per-section wiring pairs with §13 (Review wiring). Split because execution has two distinct hook surfaces (per-section commits vs the Review closeout) and the `git add -A` fix is a surgical concern that deserves its own attention. Position after §11 (refinement) matches phase order. No reorder. (actual=12s, est=15s)
+> **prioritise:** Mandatory. Two load-bearing concerns bundled: (a) per-section mirror sync during execution, (b) the `git add -A` → `git add <section files>` correction needed now that plans live at root outside the worktree. Skipping (b) alone would break execution on any run. Not optional. (actual=12s, est=15s)
 
 ### 13. Wire mirror sync into execution.md (Review) — 4 min — 🔲
 - **Files**: `skills/forge/references/execution.md`
@@ -468,19 +474,22 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "^## PR body snippet$" skills/forge/references/execution.md` returns a match in the Review section spec.
 - **Manual validation**: Read the PR snippet template — confirm it's ready to paste into `gh pr create --body` without edits (no TODO placeholders, no broken markdown).
 - **Tags**: backend
-- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
-    - organise: started=null, finished=null, actual_seconds=null
-    - prioritise: started=null, finished=null, actual_seconds=null
+    - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
+    - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=null, finished=null, actual_seconds=null
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 - **Depends on**: §12
+
+> **organise:** §13 stays at position 13 — Review-time wiring necessarily comes after §12 (per-section wiring); the PR snippet builds on the manual-validation list that exists in Review already. Position after §12 is load-bearing. No reorder. (actual=12s, est=15s)
+> **prioritise:** Mandatory. PR snippet is the handoff to the user's `gh pr create` workflow — the one bridge between the mirror and the actual PR that lands code. Without it, the mirror's coordination surface stops at the issue, no linkage to the PR. Not optional. (actual=12s, est=15s)
 
 ### 14. Wire mirror into iteration.md — 3 min — 🔲
 - **Files**: `skills/forge/references/iteration.md`
@@ -494,19 +503,22 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "(issue_number|parent_iteration|Iteration.*starting)" skills/forge/references/iteration.md` returns ≥3 matches reflecting the new carry-forward + comment post behaviour.
 - **Manual validation**: `n/a`.
 - **Tags**: backend
-- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
-    - organise: started=null, finished=null, actual_seconds=null
-    - prioritise: started=null, finished=null, actual_seconds=null
+    - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
+    - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=null, finished=null, actual_seconds=null
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=180s · actual=null · ratio=null
 - **Depends on**: §5, §6
+
+> **organise:** §14 stays at position 14 — iteration wiring is the last phase-level concern after refinement + execution are settled. Smaller est (180s) than §11-§13 because iteration.md's changes are mostly carry-forward plumbing. No reorder. (actual=12s, est=15s)
+> **prioritise:** Mandatory. Considered optional: iteration-N+1 would fall back to `plan_storage: none` semantics without this, but that's a silent feature regression on /forge iterate — issue_number wouldn't carry forward, and subsequent iterations would create new issues rather than commenting on the existing one. Shipping the mirror feature while leaving iteration broken is incoherent. Not optional. (actual=12s, est=15s)
 
 ### 15. Update README.md — 3 min — 🔲
 - **Files**: `README.md`
@@ -520,19 +532,22 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "^(#+ )(GitHub issue mirroring|Cross-plan discovery|Multi-user)" README.md` returns ≥2 heading matches; `grep -n "\.forge/config\.json" README.md` returns a match.
 - **Manual validation**: Read the README front-to-back — confirm the install story still works (plugin install + /forge), and the new sections fit the existing tone.
 - **Tags**: backend
-- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
-    - organise: started=null, finished=null, actual_seconds=null
-    - prioritise: started=null, finished=null, actual_seconds=null
+    - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
+    - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=null, finished=null, actual_seconds=null
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=180s · actual=null · ratio=null
 - **Depends on**: §2, §6, §7, §8
+
+> **organise:** §15 stays at position 15 — README is the user-facing entry, documented after all internal behaviour is specced (so the README can describe reality, not aspirations). Natural "docs at the end" position. No reorder. (actual=12s, est=15s)
+> **prioritise:** Mandatory. User-facing docs lagging behind shipped behaviour creates onboarding friction + false expectations. Every behaviour section (§1–§14) has a README implication. Not optional. (actual=12s, est=15s)
 
 ### 16. Add `## Summary` block to plan schema + planning — 4 min — 🔲
 - **Files**: `skills/forge/references/plan-schema.md`, `skills/forge/references/planning.md`
@@ -547,19 +562,22 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -n "^## Summary" skills/forge/references/plan-schema.md` returns ≥1 match in the body template section; `grep -nE "^5\.5\.\s|## Summary" skills/forge/references/planning.md` returns ≥2 matches (step 5.5 + self-check addition).
 - **Manual validation**: Re-read the schema's body template + planning.md step order — confirm Summary is positioned correctly (top of body, before Context) and step 5.5 fires after sections are known.
 - **Tags**: backend
-- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
-    - organise: started=null, finished=null, actual_seconds=null
-    - prioritise: started=null, finished=null, actual_seconds=null
+    - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
+    - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=null, finished=null, actual_seconds=null
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 - **Depends on**: §5
+
+> **organise:** §16 stays at position 16 — Summary block feature depends on §5 (schema) only; no dep on §6–§15's mirror work. Considered moving adjacent to §5 to cluster schema edits, but kept here to avoid renumbering every downstream section. Position is load-bearing only for §17, which follows directly. The "clustering loss" is absorbed by a forward-reference note in §6's body layout. No reorder. (actual=12s, est=15s)
+> **prioritise:** Mandatory. User-added scope at the awaiting_review gate (explicit: "add a summarise step that adds a summary, notable things at the top of each plan"). Dropping it reverses a direct user request. Not optional. (actual=12s, est=15s)
 
 ### 17. Wire Summary into refinement + Review-time refresh — 4 min — 🔲
 - **Files**: `skills/forge/references/refinement.md`, `skills/forge/references/execution.md`
@@ -576,16 +594,19 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "summary-refresh|## Summary \(as shipped\)|Summary.*(fact-check|requirements)" skills/forge/references/refinement.md` returns ≥2 matches; `grep -n "## Summary (as shipped)" skills/forge/references/execution.md` returns a match in the Review spec.
 - **Manual validation**: Read through refinement.md's description of the fact-check + requirements sweep — confirm it's clear that Summary is a sweep target but not a section. Read execution.md's Review spec — confirm the "as shipped" block lands below the original, not at the end.
 - **Tags**: backend
-- **Review passes**: [ ] organise [ ] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
-    - organise: started=null, finished=null, actual_seconds=null
-    - prioritise: started=null, finished=null, actual_seconds=null
+    - organise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
+    - prioritise: started=2026-04-22T08:27:00Z, finished=2026-04-22T08:29:50Z, actual_seconds=12
     - fact-check: started=null, finished=null, actual_seconds=null
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
 - **Est vs actual**: exec est=240s · actual=null · ratio=null
 - **Depends on**: §16
+
+> **organise:** §17 stays at position 17 — final section. Depends on §16 (Summary block defined) and implicitly on §11/§12/§13 (refinement + execution wiring §17 extends). Position 17 respects both explicit and implicit deps. No reorder. (actual=12s, est=15s)
+> **prioritise:** Mandatory. Completes the Summary feature — without §17, the Summary block is written at Phase 1 but never refined against evolving plan state, and never has an "as shipped" refresh. Half-shipping the feature is worse than not shipping. Not optional. (actual=12s, est=15s)
