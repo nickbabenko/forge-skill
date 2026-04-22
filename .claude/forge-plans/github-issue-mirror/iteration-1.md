@@ -398,14 +398,14 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Verification**: `grep -nE "^6\.9\.\s" skills/forge/references/planning.md` returns a match, AND `grep -n "## Overlap report" skills/forge/references/planning.md` returns a match showing the body section gets added.
 - **Manual validation**: Walk through the step order in planning.md end-to-end: self-check → area labels → issue create → first comment → overlap discovery → Phase 1 commit + status flip. Order should be stable and sensible.
 - **Tags**: backend
-- **Review passes**: [x] organise [x] prioritise [ ] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
+- **Review passes**: [x] organise [x] prioritise [x] fact-check [ ] requirements [ ] critique [ ] re-organise [ ] re-prioritise
 - **Implementation**: [ ] initial [ ] refined
 - **Timing**:
   - execution: started=null, finished=null, actual_seconds=null
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
-    - fact-check: started=null, finished=null, actual_seconds=null
+    - fact-check: started=2026-04-22T08:39:30Z, finished=2026-04-22T08:40:15Z, actual_seconds=45
     - requirements: started=null, finished=null, actual_seconds=null
     - re-organise: started=null, finished=null, actual_seconds=null
     - re-prioritise: started=null, finished=null, actual_seconds=null
@@ -414,6 +414,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 
 > **organise:** §10 stays at position 10 — overlap discovery is the second planning.md hook, after §9 has established the issue identity. Chunk 1 (§1–§10) closes here; remaining §11–§17 are refinement/execution/iteration wiring + Summary + README. No reorder. (actual=12s, est=15s)
 > **prioritise:** Mandatory. This is the coordination-layer payoff — the user called this out explicitly as "the thing that turns the mirror into a coordination surface." Dropping it reduces the feature to "a nicer log." Not optional. (actual=12s, est=15s)
+> **fact-check:** Same planning.md structure as §9. New step 6.9 inserts after §9's 6.8 and before step 7 (estimate). Position respects the "issue must exist before discovery can post comment to it" ordering. §10's reference to `cross-plan-discovery.md` depends on §8 landing first — but §8's file is new, so no drift possible. No drift. (actual=45s, est=120s)
 
 ### 11. Wire mirror sync into refinement.md — 4 min — 🔲
 - **Files**: `skills/forge/references/refinement.md`
