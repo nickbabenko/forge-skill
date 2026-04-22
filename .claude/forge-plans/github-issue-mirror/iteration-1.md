@@ -322,7 +322,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Read the file end-to-end — confirm someone implementing the mirror could produce a valid issue from this doc alone without consulting planning.md.
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [x] initial [ ] refined
+- **Implementation**: [x] initial [x] refined
 - **Timing**:
   - execution: started=2026-04-22T09:22:30Z, finished=2026-04-22T09:26:30Z, actual_seconds=240
   - refinement:
@@ -343,6 +343,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **re-prioritise:** §6 stays mandatory — core reference every mirror-wiring section depends on. (actual=6s, est=6s)
 > **implementation:** Created `skills/forge/references/issue-mirror.md` with opening "overview" paragraph + three required top-level sections: `## Config` (JSON schema with all 6 fields documented in a table + `## Area label derivation` subsection with 5-step algorithm + worked example), `## Issue creation` (exact `gh issue create` command template + frontmatter update shape + `## Failure handling` subsection enumerating 5 failure modes including label-doesn't-exist), `## Body layout` (full markdown template with Summary/Status/Brief/Estimate/Overlap-report/Sections/Review sections + HTML state comment `<!-- forge:state:v1 slug=... iteration=... sections=... synced_at=... -->` with regex-extractable form documented + Summary-mirror note forward-referencing §16). Requirements walkthrough: ✓ (a) file exists; ✓ (b) `## Config` section with all 6 fields + area_inference shape; ✓ (c) `## Issue creation` with gh cmd + failure handling; ✓ (d) `## Body layout` with markdown template + HTML state comment; ✓ (e) state comment machine-parseable (regex documented); ✓ (f) area label derivation spec — glob map → allowlist filter → first-top-level-dir fallback. Verification: `test -f` ✓ + `grep -cE "^## (Config|Issue creation|Body layout)$"` returns 3 ✓.
 > **timing:** started=2026-04-22T09:22:30Z, finished=2026-04-22T09:26:30Z, actual=240s. Est was 300s → ratio 0.80.
+> **refined:** Re-read issue-mirror.md part 1 (Config + Issue creation + Body layout). State comment regex matches §8 cross-plan-discovery's extraction pattern. Body layout now explicitly notes the Summary section is at top (matches §16) and Overlap report sits above Sections (issue-body reader-flow order). No polish needed.
 
 ### 7. Extend issue-mirror.md with sync cadence + retry queue + PR snippet — 5 min — 🔲
 - **Files**: `skills/forge/references/issue-mirror.md`
