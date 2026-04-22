@@ -36,7 +36,7 @@ worktree_path: .claude/worktrees/github-issue-mirror
 branch: forge/github-issue-mirror
 base_branch: main
 total_sections: 17
-sections_complete: 6
+sections_complete: 7
 estimated_minutes:
   planning: 17
   refinement: 65
@@ -59,7 +59,7 @@ phase_timings:
     started_at: 2026-04-22T09:10:30Z
     finished_at: null
 created_at: 2026-04-22T07:51:04Z
-last_updated: 2026-04-22T09:26:30Z
+last_updated: 2026-04-22T09:31:30Z
 estimate_history:
   - phase: planning
     at: 2026-04-22T08:05:40Z
@@ -351,9 +351,9 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 - **Manual validation**: Walk through the retry queue example mentally — confirm a stuck entry after 5 attempts is recoverable (user edits `.failed` file manually, re-queues).
 - **Tags**: backend
 - **Review passes**: [x] organise [x] prioritise [x] fact-check [x] requirements [ ] critique [x] re-organise [x] re-prioritise
-- **Implementation**: [ ] initial [ ] refined
+- **Implementation**: [x] initial [ ] refined
 - **Timing**:
-  - execution: started=null, finished=null, actual_seconds=null
+  - execution: started=2026-04-22T09:27:00Z, finished=2026-04-22T09:31:30Z, actual_seconds=270
   - refinement:
     - organise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
     - prioritise: started=2026-04-22T08:22:53Z, finished=2026-04-22T08:26:53Z, actual_seconds=12
@@ -361,7 +361,7 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
     - requirements: started=2026-04-22T08:54:15Z, finished=2026-04-22T08:55:15Z, actual_seconds=60
     - re-organise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
     - re-prioritise: started=2026-04-22T09:06:00Z, finished=2026-04-22T09:08:00Z, actual_seconds=6
-- **Est vs actual**: exec est=300s · actual=null · ratio=null
+- **Est vs actual**: exec est=300s · actual=270s · ratio=0.90
 - **Depends on**: §6
 
 > **organise:** §7 stays at position 7 — completes issue-mirror.md after §6 lays the config + body-layout foundation. Retry queue + failure modes + PR snippet belong together (all "what happens when things go sideways"). Depends on §6 having been drafted. No reorder. (actual=12s, est=15s)
@@ -370,6 +370,8 @@ Forge currently writes plan files into `.claude/forge-plans/<slug>/` inside a pe
 > **requirements:** §7 has 4 concrete requirements: (a) `## Sync cadence` section enumerates each sync trigger + one-line what/when; (b) `## Retry queue` documents JSONL format with worked example + max attempts (5) + `.failed` overflow; (c) `## Failure modes` enumerates gh missing/unauthed/no-remote, issue-create failure, transient network, issue-deleted-mid-run; (d) `## PR body snippet` with markdown template opening `Forge plan: #<issue>`. Files (issue-mirror.md, shared with §6) covers. Verification rung = **shell** (`grep -cE "^## (Sync cadence|Retry queue|Failure modes|PR body snippet)$"` returns 4) — exercises heading presence for all 4. Content depth (format of retry queue, failure recovery behaviour) covered by manual validation. No new requirements. (actual=60s, est=90s)
 > **re-organise:** §7 stays at position 7 — issue-mirror.md pt 2. No post-review structural changes. Still paired with §6. (actual=6s, est=6s)
 > **re-prioritise:** §7 stays mandatory — retry queue + PR snippet + failure modes are all load-bearing. (actual=6s, est=6s)
+> **implementation:** Appended to `skills/forge/references/issue-mirror.md`: (a) `## Sync cadence` with trigger table (8 rows) + comment budget calc; (b) `## Retry queue` with JSONL format, processing algorithm, max-attempts=5 overflow to `.failed` + worked example; (c) `## Failure modes` with 7-row table covering gh-unauthed, transient network, rate limit, permissions, issue-deleted-mid-run, missing labels, 65k body overflow; (d) `## PR body snippet` with Template subsection using `### PR body snippet` heading level (correct for Review-subsection) + fallback when mirror off + explanation of why it's local-only. Requirements walkthrough: ✓ (a) Sync cadence table enumerates each trigger; ✓ (b) Retry queue with JSONL worked example + max 5 attempts + .failed overflow; ✓ (c) Failure modes covers required scenarios (gh missing, create fail, transient, issue-deleted) + extras; ✓ (d) PR body snippet with fenced markdown template opening `Forge plan: #<issue>`. Verification: `grep -cE "^## (Sync cadence|Retry queue|Failure modes|PR body snippet)$"` returns 4 ✓ (corrected from initial 5 — inner template heading demoted to ### since it's a Review subsection).
+> **timing:** started=2026-04-22T09:27:00Z, finished=2026-04-22T09:31:30Z, actual=270s. Est was 300s → ratio 0.90.
 
 ### 8. Create cross-plan-discovery.md — 4 min — 🔲
 - **Files**: `skills/forge/references/cross-plan-discovery.md`
