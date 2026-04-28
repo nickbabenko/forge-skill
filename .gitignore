@@ -2,3 +2,4 @@
 *.log
 calibration.log
 .claude/settings.local.json
+.claude/forge-plans/
