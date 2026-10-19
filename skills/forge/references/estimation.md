@@ -49,25 +49,38 @@ Whole-plan iteration count:
 whole_plan_iterations(N) = 1 if N ≤ 15 else ceil(N / 10)
 ```
 
+**Per-section passes fan out** (see SKILL.md → "Fan-out"). The wall-clock for a fan-out pass is `batches × per_section_seconds + batches × coordination_overhead`, not `sections × per_section_seconds`. Coordination overhead = ~30s per batch (parent merge + per-section commits in order, plus subagent spawn).
+
+```
+batches(N, width) = ceil(N / width)
+fan_out_seconds(N, width, per_section, coord=30) =
+  batches(N, width) × per_section + batches(N, width) × coord
+```
+
+Default fan-out widths (override per-plan via frontmatter `fan_out:`): fact-check=6, requirements=4, critique=3.
+
 ```
 refinement_seconds =
-  whole_plan_iterations(sections) × 150           # whole-plan-pre (organise + prioritise)
-+ sections × 120                                  # fact-check
-+ sections × 90                                   # requirements
-+ ui_sections × 180                               # critique
-+ whole_plan_iterations(sections) × 90            # whole-plan-post (re-organise + re-prioritise)
-+ 3 × 30                                          # no-op tail cost across the three loops
+  whole_plan_iterations(sections) × 150                                    # whole-plan-pre
++ fan_out_seconds(sections, fan_out.fact-check, 120)                       # fact-check
++ fan_out_seconds(sections, fan_out.requirements, 90)                      # requirements
++ fan_out_seconds(ui_sections, fan_out.critique, 180)                      # critique
++ whole_plan_iterations(sections) × 90                                     # whole-plan-post
++ 3 × 30                                                                   # no-op tail across three loops
 
 refinement_minutes = refinement_seconds / 60
 ```
 
-Example: 12 sections, 4 ui-tagged (`whole_plan_iterations = 1`):
+Example: 12 sections, 4 ui-tagged, default widths (`whole_plan_iterations = 1`):
 - whole-plan-pre: `1 × 150 = 150s`
-- fact-check + requirements: `12 × 120 + 12 × 90 = 1440 + 1080 = 2520s`
-- critique: `4 × 180 = 720s`
+- fact-check (12 sections, width 6 → 2 batches): `2 × 120 + 2 × 30 = 300s`
+- requirements (12 sections, width 4 → 3 batches): `3 × 90 + 3 × 30 = 360s`
+- critique (4 ui sections, width 3 → 2 batches): `2 × 180 + 2 × 30 = 420s`
 - whole-plan-post: `1 × 90 = 90s`
 - No-op tail: `3 × 30 = 90s`
-- **Total refinement: 3570s = ~60 min.**
+- **Total refinement: 1410s = ~24 min** (vs 60 min sequential — ~2.5× faster).
+
+Under sequential mode (all `fan_out_width: 1`), the formula reduces to the original `sections × per_section` since `batches = sections` and `coord` is absorbed into the 1m cycle floor (work + coord still > 60s for most passes). Old estimates for sequential plans stay accurate.
 
 Combining the whole-plan passes into single iterations recovers ~30s per phase transition (no 1m tick alignment waste between organise and prioritise, etc.) but the three-loop structure adds ~90s of no-op tail. Net-even with the previous 59 min estimate, and materially cleaner architecturally (whole-plan work doesn't need per-section ticks).
 
@@ -79,16 +92,22 @@ fact-check and requirements stay per-section. Those were the weak links. Pay for
 
 Per iteration wall-clock = `max(60s, in-turn work)`. In-turn work is the actual implementation + verification + commit for one section.
 
+Execution **fans out across the dependency-ready set** (see SKILL.md → "Fan-out", "Execution dependency handling"). The dependency graph determines how many sections can run concurrently — for plans with linear dependency chains, fan-out collapses to sequential; for plans with mostly-independent sections, fan-out runs at the full configured width.
+
 ```
-execution_minutes = sections × cycle_seconds / 60
+execution_seconds = fan_out_seconds(sections, effective_width, cycle_seconds, coord=30)
 ```
 
-- `cycle_seconds`: **120s default** = 120s in-turn work (read files, edit, walk requirements, run verification, commit). Adjust per-section if obvious (one-line rename ≈ 60s; new component ≈ 300s).
-- If `refine_passes_target > 0`, add `sections × 60s` for the polish sweep (short iterations, padded to 60s by the interval).
+- `cycle_seconds`: **120s default** = 120s in-turn work (read files, edit, walk requirements, run verification). Adjust per-section if obvious (one-line rename ≈ 60s; new component ≈ 300s).
+- `effective_width`: `min(fan_out.execute, max_concurrent_in_dep_graph)`. For a fully-independent plan this is `fan_out.execute` (default 3). For a fully-linear plan it's 1. Compute `max_concurrent_in_dep_graph` by topological-layering the section graph and taking the widest layer.
+- Coordination overhead `coord = 30s` per batch covers parent merge + per-section commits (in section order, one per section) + subagent spawn.
+- If `refine_passes_target > 0`, add `fan_out_seconds(sections, fan_out.refine-output, 60, coord=20)` for the polish sweep (refine-output uses its own width, default 3; lower coord since no requirements walkthrough).
 
-Example: 12 sections × 120s = 1440s = **24 min**. With one refine pass: add `12 × 60 = 720s = 12 min` → **36 min**.
+Example: 12 sections, fully-independent, `fan_out.execute=3`: `4 batches × 120 + 4 × 30 = 600s = 10 min` (vs sequential 24 min). With one refine pass at width 3: `4 × 60 + 4 × 20 = 320s ≈ 5 min` → **15 min**.
 
-Compared to the old 90s-gap baseline (60 min with one refine pass), fixed-loop execution drops ~40% of cycle time by eliminating the dead gap.
+Example: 12 sections, linear chain (every §N depends on §N-1), `effective_width = 1`: `12 × 120 + 12 × 30 = 1800s = 30 min`. Coordination overhead is the trade — sequential dependency chains pay the per-section coord cost without parallelism payoff.
+
+Compared to the old fully-sequential 24 min baseline, fan-out execution drops to ~10 min for plans with parallel sections — ~2.5× faster, matching the refinement speedup.
 
 ### Manual validation phase
 

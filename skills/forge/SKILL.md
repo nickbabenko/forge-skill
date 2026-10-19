@@ -31,11 +31,11 @@ A standardised plan-and-ship workflow. One invocation of `/forge` runs the full 
 | Invocation | Behaviour |
 | --- | --- |
 | `/forge "<brief>" [--in-place]` | Start a new plan. Runs Phase 0 (intake) → Phase 1 (planning) → pause for review. By default, intake creates a dedicated git worktree on branch `forge/<slug>` cut from the repo's default branch, and every subsequent phase (plan, refine, execute, review) runs inside it. `--in-place` opts out — the run happens at the root on the current branch, with no worktree. |
-| `/forge continue` | Resume after the review gate. Runs Phase 2 (refinement) → Phase 3 (execution), inside the worktree. |
-| `/forge iterate "<feedback>"` | Start `iteration-<N+1>.md` scoped to the feedback delta. Re-enters the plan's existing worktree (recreating it from the branch if gone). **Refuses if the current iteration isn't complete** — use the pause + edit flow for in-flight feedback (see "In-flight feedback" below). |
-| `/forge pause` | Halt the active `/loop`. Use when mid-run feedback arrives: pause, edit the plan file (inside the worktree), `/forge continue`. |
-| `/forge status` | Print the current plan's frontmatter + section progress. |
-| `/forge list [--resumable\|--complete]` | List every plan across all forge worktrees (and the root under `--in-place`) with status, progress, last-updated. Filters narrow to resumable or complete plans. |
+| `/forge continue <slug>` | Resume after the review gate. Runs Phase 2 (refinement) → Phase 3 (execution), inside the worktree. **Slug is required and explicit** — every gate's exit print includes the exact command to paste, so the slug is always at hand. This makes `/clear` between phases safe: the command carries all the state needed to resume. Without a slug, errors with a pointer to `/forge list --resumable`. |
+| `/forge iterate <slug> "<feedback>"` | Start `iteration-<N+1>.md` scoped to the feedback delta. Re-enters the plan's existing worktree (recreating it from the branch if gone). **Refuses if the current iteration isn't complete** — use the pause + edit flow for in-flight feedback (see "In-flight feedback" below). |
+| `/forge pause` | Halt the active `/loop`. Use when mid-run feedback arrives: pause, edit the plan file, `/forge continue <slug>`. (No slug needed on pause — it acts on the running loop.) |
+| `/forge status <slug>` | Print the named plan's frontmatter + section progress. |
+| `/forge list [--resumable\|--complete]` | List every plan across all forge worktrees (and the root under `--in-place`) with status, progress, last-updated. Filters narrow to resumable or complete plans. Use this to look up a slug when you've forgotten it. |
 
 ## Workflow phases
 
@@ -123,6 +123,8 @@ for slug_dir in Path('.forge/plans').glob('*'):
 emit_sorted(rows, key='last_updated', desc=True)
 ```
 
+> **zsh gotcha:** if you port this to bash/zsh literally, rename the `status` field — `status` is a read-only built-in in zsh (mirror of `$?`) and assigning to it fails with `read-only variable: status`. Use `plan_status` or `st` in shell.
+
 No state writes — list is read-only. The command is a terminal print, not a new phase.
 
 ## In-flight feedback (pause + edit)
@@ -141,7 +143,7 @@ The in-flight adjustment pattern:
    | A completed section that's wrong (needs redo) | **Preferred**: add a new section that does the redo work with fresh Requirements — keeps the original's history intact. **Alternative**: flip `[x] initial` back to `[ ]` on the completed section; but **you must manually revert the prior change first** or the re-execution will double up. The preferred option is cleaner 9 times out of 10. |
    | Organise/prioritise decisions were wrong | Edit section order, add `optional: true`, split sections. The already-ticked organise/prioritise boxes stay — you're making a manual adjustment, not re-running a pass. Note the change in a new evidence blockquote tagged `> **manual-adjust:** …` so the audit trail is honest. |
 
-3. **`/forge continue`** — resumes the loop. The next iteration reads the plan fresh from disk and picks up wherever work is outstanding, including any changes you made.
+3. **`/forge continue <slug>`** — resumes the loop. The next iteration reads the plan fresh from disk and picks up wherever work is outstanding, including any changes you made. (Optionally `/clear` first if context feels heavy — the slug-explicit command is `/clear`-safe by design.)
 
 Why this works: every loop iteration in the skill reads the plan file fresh. There's no in-memory cache of "what the plan was when the loop started." So edits made while paused are indistinguishable from the plan being that way all along.
 
@@ -228,13 +230,13 @@ Full reference: `references/issue-mirror.md` (config schema, body layout, retry 
 
 ## Loop driver
 
-Forge drives `/loop` itself via the Skill tool. **This is not optional** — executing multiple sections through direct conversation turns (each waiting on the user to say "continue") is a failure mode. The loop is the mechanism that makes per-section discipline ergonomic: one narrow iteration fires, does the work, commits, exits. The runtime fires the next iteration automatically. The user sees progress without having to nudge.
+Forge drives `/loop` itself via the Skill tool, **and each loop iteration delegates the actual work to a fresh subagent** via the Agent tool. Both layers are non-negotiable. Without `/loop`, sections get batched in conversation turns (failure mode #2 in "Anti-patterns"). Without subagent delegation, file reads and per-iteration evidence accumulate in the parent context until auto-compact kicks in — and auto-compact is lossy: it has no awareness of which reads are still relevant, so it tends to summarise plan content (which is on disk and re-readable for free) and drop source-file reads (which are the work). The Anthropic API offers no programmatic compaction trigger, so subagent isolation is the only autonomous lever.
 
 Each phase that uses `/loop`:
 
 1. Computes the loop prompt (e.g. `/forge refine-step`, `/forge whole-plan-pre`).
 2. Calls `Skill(skill: "loop", args: "1m <prompt>")` — **fixed 1-minute interval**, not dynamic mode. The runtime fires a new iteration every 60s; if an iteration takes longer than 60s, the next fires as soon as the current one finishes (no gap). So cycle time = `max(60s, in-turn work time)` — naturally bounded by the work itself.
-3. Each loop iteration reads the plan file **fresh from disk**, picks the next un-done item, does the work, **leaves an evidence blockquote**, marks it done, commits, then **exits**. No ScheduleWakeup calls; the runtime handles re-entry. When an iteration finds no work left, it exits immediately — after a handful of no-op ticks the loop driver stops and the outer skill invokes the next loop (or transitions phase).
+3. Each loop iteration's parent body is **narrow**: spawn an `Agent(...)` with the per-iteration contract, receive its ≤2-line summary, exit. The agent reads the plan file fresh from disk, reads any source files needed, does the work, edits the plan, commits (execution only — refinement plan is gitignored), and returns. The agent's transcript dies on return; only its summary remains in the parent's context. After a handful of no-op summaries (agent reports "no work — phase complete") the loop driver stops and the outer skill invokes the next loop (or transitions phase).
 
 **Refinement uses three loops in sequence** (matching pass shape):
 
@@ -247,6 +249,95 @@ Skill(loop, "1m /forge whole-plan-post")   # re-organise + re-prioritise (single
 **Execution uses one loop**: `Skill(loop, "1m /forge execute-step")`.
 
 **Why fixed 1m instead of dynamic + ScheduleWakeup?** Dynamic mode added ~60s of dead time between iterations by design (the minimum ScheduleWakeup delay) for no functional benefit — the iterations weren't racing anything. Fixed 1m gives back-to-back cycles when work > 60s (which covers most passes) and caps idle at 60s when work is shorter. Simpler model, honest cycle times, no cadence decision tree.
+
+### Subagent boundary (context discipline)
+
+Every loop iteration spawns a fresh `Agent(...)` to do the work. This is the mechanism that keeps a long forge run (50+ iterations across refinement and execution) from drifting into auto-compaction.
+
+**What the parent's iteration body must pass to the agent** (in the prompt, not the conversation):
+
+- Slug, iteration number, root cwd, worktree path + base branch (when `worktree_enabled: true`).
+- Plan file absolute path: `<root>/.forge/plans/<slug>/iteration-<N>.md`.
+- Pointer to the reference doc the agent must follow: `references/refinement.md` for refine-step / whole-plan-pre / whole-plan-post; `references/execution.md` for execute-step.
+- The per-iteration contract verbatim (see "Per-iteration contract" below).
+
+**What the parent must NOT pass:** plan contents, source files, prior iteration evidence. The agent reads those itself — the whole point is that those reads happen in throwaway context.
+
+**What the agent must return** — ≤2 lines, one of:
+
+- `ticked §<n> <pass> — <one-line evidence summary>` (work done; plan edited; commit sha appended for execution).
+- `no work — <pass> complete` or `no work — phase complete` (last iteration of a pass / phase).
+- `halted: <reason>` (gate, verification failure, dirty tree, fact-check drift halt).
+
+Anything longer is a contract violation — the agent's full reasoning lives in the plan's evidence blockquotes (which it just wrote to disk under sequential mode, or to a staging file under fan-out — see below), not in the return message. The parent's job is to read the return, decide whether the loop should keep going, and exit.
+
+**Prompt template** (parent fills this in per loop tick):
+
+```
+You are running one iteration of <pass-name> for forge plan <slug>, iteration <N>.
+Section: §<n> (under fan-out, each agent gets a different §).
+
+Plan file: <root>/.forge/plans/<slug>/iteration-<N>.md
+Root cwd: <root>
+Worktree cwd: <worktree_path or "n/a — in-place">
+Base branch: <base_branch or "n/a">
+Mode: <sequential | fan-out>
+Staging file (fan-out only): <root>/.forge/plans/<slug>/iteration-<N>/staging/§<n>-<pass>.md
+
+Read references/<refinement|execution>.md for the per-iteration contract for this pass.
+Read the plan file fresh from disk before doing anything.
+Do exactly the assigned (§<n>, pass) of work per the contract.
+Sequential mode: edit the plan file directly, return ≤2 lines.
+Fan-out mode: write evidence + tick + frontmatter delta to the staging file (do NOT edit the plan file), return ≤2 lines.
+```
+
+**Subagent model selection.** Pass `model:` explicitly on every `Agent(...)` call — defaults inherit from the parent (typically opus), which is wasteful for narrow per-section passes. Per-pass defaults:
+
+| Pass | Default model | Reason |
+| --- | --- | --- |
+| fact-check | sonnet | Verify line ranges + symbols; precise but not deeply judgmental — sonnet handles it reliably at ~5× lower cost than opus |
+| requirements | sonnet | Enumerate + check + verification rung selection; slight judgement, sonnet sufficient |
+| critique (wrapper) | sonnet | The wrapping agent is a thin invoker for `/critique`; the skill itself drives its own model choice |
+| execute | sonnet | Read files, edit code, walk requirements, run verification — sonnet handles typical sections |
+| refine-output | sonnet | Polish sweep; lighter than execute |
+| whole-plan passes | n/a | Run in parent (no subagent) — model is whatever the parent session is on |
+
+**Per-plan override.** Set `subagent_model:` in plan frontmatter as a map to override defaults for that plan: `subagent_model: { execute: opus }` bumps execution back to opus for plans with highly complex sections. Override sparingly — sonnet is the right default for the contract this skill enforces; the override exists for the rare case where a section's judgement genuinely needs opus, not as a quality safety net.
+
+### Fan-out
+
+Per-section passes can run multiple agents in parallel. Whole-plan passes cannot — the judgement is global.
+
+Under fan-out, the parent loop iteration spawns up to `fan_out_width` agents in a single message (multiple `Agent` tool calls). Each agent owns a different §, reads the plan + its own source files independently, and writes its result to a per-section staging file at `<root>/.forge/plans/<slug>/iteration-<N>/staging/§<n>-<pass>.md`. The agents do **not** edit the plan file or commit — the parent does both, in section-number order, after all agents return.
+
+**Default fan-out widths** (override per-plan via frontmatter `fan_out:` map):
+
+| Pass | Default width | Reason |
+| --- | --- | --- |
+| fact-check | 6 | Cheap reads, no shared state |
+| requirements | 4 | Slightly more thinking, plan edits |
+| critique | 3 | Invokes /critique skill, heavier |
+| execute | 3 | Heavier work, may share build/test resources |
+| refine-output | 3 | Polish sweeps, similar weight to execute |
+| organise / prioritise / re-organise / re-prioritise | 1 | Whole-plan, judgement is global — never parallelise |
+
+**Parent merge sequence** (after all agents in the batch return):
+
+1. Read each staging file in section-number order.
+2. Apply each section's evidence blockquote + checkbox tick + per-pass timing row to the plan file.
+3. Update frontmatter once for the batch (`sections_complete += batch_size`, `last_updated`).
+4. For execution: apply each section's source-file commit in section-number order — one commit per section, so `git log --grep='^forge:'` and the Review's "Changes shipped" stay readable.
+5. Delete the merged staging files (audit-trail-friendly: the plan's evidence blockquotes are now the durable record).
+6. If pass complete (no `[ ] <pass>` boxes left), recompute estimate per `estimation.md` → "Revisions during elaboration".
+7. Exit the iteration. The next 1m tick fires the next batch.
+
+**Execution dependency handling.** Before fanning out execute-step, the parent computes the **ready set** = sections with `[ ] initial` unticked AND every `Depends on: §N` reference pointing to a section with `[x] initial` ticked. Fan-out spans `min(|ready set|, fan_out_width)`. Sections never run before their dependencies; sections free up as soon as their deps tick.
+
+**Failure isolation.** Each agent succeeds or fails independently. If §5's agent fails (fact-check drift, verification fail, dirty tree), its staging file is missing or marked `failure:` — the parent applies merges only for successful staging files. The other agents in the batch still tick. For halt-class failures (gate hit, verification fail), the parent halts the loop after applying the batch's successes; user resumes via `/forge continue` after fixing.
+
+**Why staging files, not larger returns?** The ≤2-line return contract is non-negotiable — full evidence blockquotes can be 5-15 lines with source-file citations. Staging files keep agents free to write rich evidence without bloating parent context or breaking the return contract. Staging files also are the audit artefact if a parent merge crashes midway: the next iteration sees the leftover staging files, applies them, and proceeds.
+
+**Sequential mode (`fan_out_width: 1`)** keeps the original single-agent flow — agent edits the plan directly, no staging. Useful for debugging, or for plans where parallel writes would be confusing (e.g. a tightly-coupled refactor where every section touches the same files).
 
 **When does the loop stop on its own?**
 - All section work is complete → iteration writes the completion artefacts (e.g. `## Review`) and exits. The loop keeps ticking, but subsequent iterations find no work and exit immediately — the loop driver treats repeated no-op iterations as a signal to stop. Alternatively the iteration can call `/forge pause` directly if the runtime supports that.
@@ -263,7 +354,7 @@ If an iteration's work includes a long-running external command (a full build, a
 
 ### Per-iteration contract (non-negotiable)
 
-The iteration's scope depends on the pass shape:
+This contract applies to the **subagent** each iteration spawns — the parent's job is just to invoke the agent and relay its return. The agent's scope depends on the pass shape:
 
 - **Per-section refinement passes** (fact-check, requirements, critique) and **execution**: exactly one section per iteration. Ticking multiple boxes across sections is a contract violation.
 - **Whole-plan refinement passes** (organise, prioritise, re-organise, re-prioritise): exactly one full scope per iteration — every section with the pass unticked, or the next chunk of ≤10 for plans >15 sections. Ticking only some boxes is a contract violation (the global judgement wasn't made); ticking boxes outside the chosen scope is also a contract violation.
@@ -310,13 +401,19 @@ These are the failure modes observed in prior runs. Every reference file reinfor
 5. **Missing critique on UI plans.** Critique was gated behind `review_passes_target >= 4`. Fixed: critique is mandatory for every `ui` section regardless of complexity.
 6. **Dirty-tree commits.** `git add -A` on a pre-dirty working tree bundled unrelated staged files into forge commits. Fixed: stage only files the section touched; if pre-staged files exist, warn and pause.
 7. **Stale ordering at execution entry.** fact-check/requirements/critique routinely change section scope, dependencies, or surface missing sections — but the plan's original organise/prioritise decisions stayed frozen. Fixed: re-organise and re-prioritise run as passes 6–7, after the per-section passes, so execution enters with ordering/priority that reflects every late-discovered truth.
+8. **Courtesy pauses between phases.** Earlier critique.md said critique findings showed up "at the `/forge continue` gate" — but no such gate exists post-refinement. This led agents to invent an ad-hoc pause to "let the user review critique findings" before execution, breaking the autonomous-loop contract. Fixed: critique findings are advisory only; the design has exactly three halt conditions (Phase 1 awaiting_review, `gate: true` sections, `/forge pause`); refinement → execution is automatic. See "Gates" section.
 
 ## Gates
 
-The only mandatory pause is **after Phase 1** so you can review the plan. All other phase transitions are automatic, with two exceptions:
+There are exactly **three** halt conditions. Anything else is a contract violation — do not invent additional pauses.
 
-- A section may be tagged `gate: true` in the plan to force a manual pause before execution starts on that section.
-- The user may invoke `/forge pause` at any time to halt the active loop; resume with `/forge continue`.
+1. **Phase 1 → refinement** (mandatory): after planning completes (`status: awaiting_review`) so the user can review the plan before refinement runs.
+2. **`gate: true` on a specific section** (declared in the plan): pauses before that section's execution. Used for risky/destructive sections that warrant explicit go-ahead.
+3. **`/forge pause`** (user-initiated): halts the active loop on demand. Resume with `/forge continue <slug>`.
+
+**Anti-pattern: courtesy pauses.** Refinement → execution is **automatic**. Do not pause between passes, between refinement and execution, or after critique to "let the user fold findings in." Critique findings are advisory and live in evidence blockquotes; structural follow-ups are picked up by re-organise/re-prioritise (passes 6-7); the user reviews advisory findings post-run in the Review section and folds them in via `/forge iterate <slug> "<feedback>"`. Inserting an unplanned pause breaks the autonomous-loop guarantee the skill was built around.
+
+Whenever forge does halt (any of the three conditions above), the exit print **must** include `/clear` + `/forge continue <slug>` together — the slug-explicit command makes `/clear` safe and the user can paste both commands without losing track of which plan to resume.
 
 ## Verification modes
 
@@ -333,17 +430,18 @@ Test-as-verification guardrails (from `verification-modes.md`): use existing tes
 - `/loop` — for all section-by-section iteration. Always invoke via the Skill tool.
 - `/critique` — for UI-tagged sections during refinement. See `references/critique.md`.
 - Explore agent — for codebase research during Phase 1. See `references/planning.md`.
+- `general-purpose` Agent — every loop iteration spawns one to do the actual work, keeping the parent loop's context flat across long runs. See "Subagent boundary" above for the contract.
 
 ## Quick reference
 
 | User intent | Action |
 | --- | --- |
 | Start a new task | `/forge "<brief>"` (add `--in-place` to skip worktree isolation) |
-| Plan looks good, run it | `/forge continue` |
-| Plan needs changes | Edit `.forge/plans/<slug>/iteration-N.md` at the root directly, then `/forge continue` |
-| Result needs another pass | `/forge iterate "<what to change>"` (re-enters the same worktree on `forge/<slug>`) |
-| Where am I? | `/forge status` |
-| What plans exist? | `/forge list` (add `--resumable` or `--complete` to filter) |
+| Plan looks good, run it | `/clear` then `/forge continue <slug>` (slug is in the gate's exit print — paste it) |
+| Plan needs changes | Edit `.forge/plans/<slug>/iteration-N.md` at the root directly, then `/forge continue <slug>` |
+| Result needs another pass | `/forge iterate <slug> "<what to change>"` (re-enters the same worktree on `forge/<slug>`) |
+| Where am I? | `/forge status <slug>` |
+| What plans exist? | `/forge list` (add `--resumable` or `--complete` to filter; lookup tool when you've forgotten a slug) |
 | Stop the loop | `/forge pause` |
 | Enable issue mirroring | Create `.forge/config.json` with `"plan_storage": "github-issue"` (see `references/issue-mirror.md` for schema) |
 | Merge a finished plan | `git -C <root> merge forge/<slug>` — see the exit banner for the exact commands |

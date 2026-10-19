@@ -28,10 +28,10 @@ The feedback is treated like a mini-brief, but with the prior iteration's resear
        - Add requirements to un-done sections
        - Add new sections for redo work
        - Flip a completed section's [x] initial to [ ] if you want it re-run (you'll need to manually revert the prior change first)
-    3. /forge continue — resumes the loop; fresh reads pick up your edits
+    3. /forge continue <slug> — resumes the loop; fresh reads pick up your edits
 
   Want iterate anyway? Finish or explicitly fail-out the current iteration first:
-    - /forge continue   (if paused or executable)
+    - /forge continue <slug>   (if paused or executable)
     - Complete remaining sections, or mark them [!] failed with a failure: note
 ```
 

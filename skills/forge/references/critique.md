@@ -30,7 +30,7 @@ Per `ui` section, one iteration of the refinement loop:
    > <Full critique body, preserving structure.>
    ```
 4. Tick `[x] critique` on the section.
-5. **Don't auto-edit the plan** based on the critique — that's a human call. The blockquote is advice the user sees during Phase 3 prep or at the `/forge continue` gate.
+5. **Don't auto-edit the section's Requirements** based on the critique — the blockquote is advisory. Architectural follow-ups (a missing empty-state section, a needed split) get picked up by **re-organise (pass 6)** and **re-prioritise (pass 7)** if they're genuinely structural; smaller advice stays as evidence the user can fold in via `/forge iterate <slug> "<feedback>"` after the run completes. **There is no between-phases pause to review critique findings** — the only mandatory gate is Phase 1 awaiting_review (before refinement). Inserting an ad-hoc pause after refinement to surface critique findings is a contract violation; the design is autonomous-loop-runs-to-completion, with findings visible in the plan's evidence blockquotes and the final Review section.
 
 ## What the critique should surface
 
@@ -51,5 +51,6 @@ Fixed `/loop 1m`. The `/critique` invocation runs inside the iteration, so a cri
 
 - **Don't skip critique on `ui` sections** — it's mandatory, not optional. If complexity or schedule pressure is the reason to skip, that's a flag the plan is too big and should be split, not that critique should be dropped.
 - **Don't run `/critique` on `backend`/`infra` sections** — wrong tool. Unless explicitly tagged `force_critique: true`.
-- **Don't fold the critique back into the Description automatically.** The plan stays authoritative; the critique is advice. The user acts on it (or not) before execution.
+- **Don't fold the critique back into the Description automatically.** The plan stays authoritative; the critique is advice. The user reviews it post-run (in the Review section + per-section evidence) and folds substantive findings into a follow-up via `/forge iterate <slug>`.
+- **Don't pause execution to surface critique findings.** Refinement → execution is automatic. Findings live in evidence blockquotes; the user reads them when ready. The design has exactly one mandatory pause (Phase 1 awaiting_review) — do not invent more.
 - **Don't re-critique a section** that already has a `> **critique:**` blockquote. Idempotency.

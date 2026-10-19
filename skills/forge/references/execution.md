@@ -18,6 +18,10 @@ Skill(skill: "loop", args: "1m /forge execute-step")
 
 If `worktree_enabled: false` in frontmatter (the `--in-place` intake mode), execution runs at the root on whatever branch was checked out at intake — same mechanics, just no worktree indirection.
 
+**Subagent delegation.** Each loop iteration's parent body is narrow: spawn one or more `Agent(...)` calls (one per section in the fan-out batch, in a single message) with the (slug, iter-N, root cwd, worktree path, base branch, plan path, reference-doc pointer, per-iteration contract, mode, staging path), receive ≤2-line returns, merge staging files in section order, commit per section in section order, exit. The agent does the file reads, code edits, requirements walkthrough, and verification run; the parent does the plan-file merge and the commits (so `git log` stays in §-order). See SKILL.md → "Subagent boundary" + "Fan-out" for the full parent contract. **Everything in the per-iteration logic below describes what each agent does for its assigned §, not what the parent does.**
+
+**Fan-out width** comes from frontmatter `fan_out.execute` (default 3). The parent computes the ready set (sections with `[ ] initial` unticked AND no unmet `Depends on:` deps) and fans out across `min(|ready set|, fan_out_width)`. Sections never run before their dependencies — the ready set check is the only sequencing primitive needed.
+
 **Per-iteration logic** (`/forge execute-step`) — **exactly one section per iteration**:
 
 1. **Read the plan file fresh from disk.** Not from prior conversation context.
@@ -26,7 +30,9 @@ If `worktree_enabled: false` in frontmatter (the `--in-place` intake mode), exec
    If this is the **first** execution iteration (no section has `[x] initial` yet), stamp `phase_timings.execution.started_at = now` before proceeding.
 3. If the section is tagged `gate: true`, exit the iteration with:
    ```
-   ⏸  Section <n> "<title>" is gated. Review and run `/forge continue` to resume.
+   ⏸  Section <n> "<title>" is gated.
+      Review, then run `/forge continue <slug>` to resume.
+      (`/clear` first if context feels heavy.)
    ```
    The loop keeps ticking but subsequent iterations read the gate and exit immediately — effectively pausing. User resumes with `/forge continue`, which edits the gate to `false` and restarts the loop.
 4. **Stamp section start.** Write `started = <now>` into the section's `**Timing**.execution` row.
@@ -53,7 +59,7 @@ If `worktree_enabled: false` in frontmatter (the `--in-place` intake mode), exec
     git commit -m "forge: <slug> §<n> <title>"
     cd -                                                # back to root for plan work
     ```
-    Commit message format is stable — downstream `git log --grep` filters depend on it. The plan file is never in `git add`: it's at root, outside the worktree's working tree, and gitignored in any case.
+    Commit message format is stable — downstream `git log --grep` filters depend on it. The plan file is never in `git add`: it's at root, outside the worktree's working tree, and gitignored in any case. **Under fan-out, the agent stages the source-file edits but does not run `git add` / `git commit` itself** — it lists the files-to-commit in its staging file and the parent commits in section-number order after merging the batch (so commit ordering matches plan ordering).
 
 12.5. **Mirror sync** (gated on `plan_storage: github-issue`). From the root cwd:
    - **Drain first:** process `.forge/plans/<slug>/pending-sync.jsonl` oldest-first; stop on failure.
@@ -91,6 +97,8 @@ The `> **requirements:**` blockquote from Phase 2 is the contract. Phase 3 satis
 ## Refine-output mode
 
 A second sweep where each iteration revisits a *completed* section for polish. Applies only if `refine_passes_target > 0`.
+
+Same subagent delegation as execute-step — the parent spawns an `Agent(...)` per loop tick; everything below is what the agent does.
 
 Per iteration:
 - Re-read the files changed by the section.
@@ -185,7 +193,7 @@ After writing the Review, print the exit banner. The worktree itself is **not** 
   To discard:  git -C <root> worktree remove <worktree_path> && git -C <root> branch -D forge/<slug>
 
   When done, fill `actuals.manual_validation_minutes` in frontmatter (inside the worktree).
-  To iterate: /forge iterate "<feedback>"     # re-enters this worktree on forge/<slug>
+  To iterate: /clear && /forge iterate <slug> "<feedback>"     # re-enters this worktree on forge/<slug>
 ```
 
 **In-place mode** (`worktree_enabled: false`):
@@ -196,7 +204,7 @@ After writing the Review, print the exit banner. The worktree itself is **not** 
   Your turn: ~<mv>min of manual validation, <n> checklist items.
 
   When done, fill `actuals.manual_validation_minutes` in frontmatter.
-  To iterate: /forge iterate "<feedback>"
+  To iterate: /clear && /forge iterate <slug> "<feedback>"
 ```
 
 **Don't auto-merge.** Merging is a user decision — they may want to review diffs, rebase, or hold the branch until manual validation is done. The skill just surfaces the commands.

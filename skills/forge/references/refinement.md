@@ -41,9 +41,9 @@ Chunking: if a plan has **>15 sections**, whole-plan passes chunk into groups of
 Fact-check is the pass most often skipped and most valuable. It has a concrete contract. For each section the loop iteration must:
 
 1. For every file in the Files list: confirm it exists. If a new-file entry, mark `[new]` in evidence.
-2. For every line-number reference in the section Description OR in the plan's Research notes that pertains to this section: read the file at that range and confirm the cited content still matches.
-3. For every named function, hook, constant, or type referenced: grep for it, confirm the signature/shape still matches what the plan claims.
-4. For any deletion/rename noted in research: confirm still accurate (e.g. `useDraftSave.ts` noted as deleted — confirm it's still absent, not re-added).
+2. For every line-number reference in the section Description OR in the plan's Research notes that pertains to this section: read the file **using `Read` with `offset` + `limit`** to fetch ±10 lines around the cited range, not the whole file. A 1500-line file × 12 sections × full reads is ~180k tokens per fact-check pass per file; targeted reads of 30 lines each are ~3k tokens — ~50× cheaper. Confirm the cited content still matches.
+3. For every named function, hook, constant, or type referenced: grep for it (cheap), then `Read` with `offset`/`limit` only the matched line range to confirm signature/shape.
+4. For any deletion/rename noted in research: confirm still accurate (e.g. `useDraftSave.ts` noted as deleted — confirm it's still absent, not re-added). Existence checks don't need a full read — `ls` or grep is enough.
 5. Any drift found → **update the plan inline** (fix line numbers, rename symbols) AND note the fix in evidence.
 
 An iteration that only re-reads the plan file (not the named source files) is not a fact-check. The skill must read the named source files on every fact-check iteration, even if it just read them in a prior iteration — the plan file is authoritative for what to check, source files for what reality is.
@@ -101,6 +101,8 @@ Skill(skill: "loop", args: "1m /forge whole-plan-post")
 
 Each `Skill(loop, …)` call runs until the command stops finding work. In fixed-interval mode that means: the first iteration does the work, subsequent iterations read the plan, see nothing to do, and exit — after a handful of no-op ticks the loop driver stops. Then the next `Skill(loop, …)` call begins.
 
+**Subagent delegation.** Each loop iteration's parent body is narrow: spawn an `Agent(...)` with the (slug, iter-N, root cwd, plan path, reference-doc pointer, per-iteration contract), receive a ≤2-line return, exit. The agent does the actual reading, plan edits, and frontmatter updates. See SKILL.md → "Subagent boundary" for the prompt template and return contract. **Everything in the per-iteration logic below describes what the agent does, not what the parent does** — the parent's only job is to invoke the agent and relay its return.
+
 For plans ≤15 sections, `whole-plan-pre` and `whole-plan-post` each do all their work in a **single iteration** (both passes across all sections combined). For plans >15 sections, each chunks by ≤10 sections per iteration — an iteration still does both passes together, just for one chunk at a time.
 
 ### `/forge whole-plan-pre` iteration logic
@@ -150,7 +152,7 @@ Failure → queue + continue.
 
 ### `/forge refine-step` iteration logic
 
-Handles **per-section passes only**: fact-check, requirements, and critique (for `ui` sections). One (section, pass) pair per iteration.
+Handles **per-section passes only**: fact-check, requirements, and critique (for `ui` sections). Per-pass `fan_out_width` from frontmatter `fan_out:` map (defaults: fact-check=6, requirements=4, critique=3) determines how many sections one iteration covers. Under sequential (`fan_out_width: 1`), one (section, pass) pair per iteration; under fan-out, one batch of up to `fan_out_width` sections per iteration, each in its own subagent. See SKILL.md → "Fan-out" for the parent's batching, merge, and dependency-handling logic. Everything below is what each agent does for its assigned §.
 
 #### Step 1 — read and detect current pass
 
@@ -176,7 +178,7 @@ Handles **per-section passes only**: fact-check, requirements, and critique (for
    ```
    The blockquote must contain substance. The timing parenthetical is not optional; it's how we spot drift.
 6. Tick the `[<pass>]` checkbox for this section.
-7. **No commit.** Plan file is at root and gitignored under the new layout — the in-memory edit-to-disk from step 6 is the only persistence. Feature branch gets nothing from refinement.
+7. **No commit.** Plan file is at root and gitignored under the new layout — the in-memory edit-to-disk from step 6 is the only persistence. Feature branch gets nothing from refinement. Under fan-out, the agent writes to its staging file instead of the plan file in step 6; the parent applies the merge after the batch returns.
 
 8. **Mirror sync** (gated on `plan_storage: github-issue`): always drain `pending-sync.jsonl` first (oldest entries, stop on first failure). Then:
    - Resync the issue body if **any** section's box just ticked in this iteration (the issue body reflects the plan's current state — always re-render).

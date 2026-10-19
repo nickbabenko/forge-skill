@@ -141,8 +141,11 @@ Phase 1 runs inside the worktree Phase 0 created (`.claude/worktrees/<slug>/`, o
      + your validation: ~<mv>min (opening the app, clicking through sections)
      = ~<total>min all-in
 
-   Review the plan, then run `/forge continue` to proceed.
+   Review the plan, then to continue:
+     /clear                          # frees ~30k tokens of planning research
+     /forge continue <slug>          # picks the plan up from disk
    ```
+   The slug is baked into the command so the user can `/clear` between phases without losing track of which plan to resume.
    Under `--in-place`, drop the Branch/Base/Worktree line. Under `plan_storage: none`, drop the Mirror line.
    The two-line AI/validation split is deliberate: the AI number is what forge spends; the validation number is what **you** spend. A 13h plan is often "3h AI + 10h validation" in disguise, or the inverse — the split exposes which half is the problem.
 
